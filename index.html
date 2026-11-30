@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b1e">
+<title>اسپید نت</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0b1e;--card:#17173a;--card2:#1f1f4d;--line:#2b2b63;--txt:#f4f3ff;--mut:#9a98c9;--a:#7c5cff;--b:#ff5cb8;--c:#27e0c2;--red:#ff5c7a;--blue:#2f9bff;--gold:#ffc83d}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Tahoma,"Vazirmatn",system-ui,sans-serif;font-size:16px}
+.screen{display:none;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);position:relative;overflow:hidden}
+.screen.show{display:flex}
+.screen::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#7c5cff55,transparent 70%);top:-110px;right:-90px;pointer-events:none}
+.screen::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ff5cb844,transparent 70%);bottom:-100px;left:-100px;pointer-events:none}
+.screen>*{position:relative;z-index:2}
+.center{justify-content:center;align-items:center;padding:24px;text-align:center;gap:14px}
+h1{font-size:28px;font-weight:800;text-align:center}
+p{color:var(--mut);line-height:1.9;font-size:14px}
+input,button,textarea{font:inherit;border:none;outline:none;border-radius:16px}
+input,textarea{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:15px 16px;width:100%;font-size:15px}
+textarea{resize:none;height:80px}
+input:focus,textarea:focus{border-color:var(--c);box-shadow:0 0 0 3px #27e0c222}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+button{cursor:pointer;color:#fff}
+.btn{background:linear-gradient(135deg,var(--a),var(--b));font-weight:bold;font-size:16px;padding:16px;width:100%;box-shadow:0 12px 30px #ff5cb844}
+.btn:disabled{opacity:.6}
+.btn.red{background:linear-gradient(135deg,#ff5c7a,#ff3d5c);box-shadow:0 12px 30px #ff3d5c44}
+.btn.soft{background:var(--card2);box-shadow:none;color:var(--txt)}
+.ghost{background:transparent;color:var(--mut);padding:10px;font-size:14px}
+.card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.logo{width:82px;height:82px;border-radius:26px;background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 4px;box-shadow:0 14px 40px #7c5cff77}
+.tabs{display:flex;background:var(--card);border-radius:16px;padding:5px;gap:4px}
+.tabs button{flex:1;background:transparent;color:var(--mut);padding:11px;border-radius:12px;font-size:14px}
+.tabs button.on{background:linear-gradient(135deg,var(--a),#9a5cff);color:#fff;font-weight:bold;box-shadow:0 6px 18px #7c5cff66}
+.col{display:flex;flex-direction:column;gap:12px}
+.err{color:#ff7b8a;min-height:20px;font-size:13px}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;position:relative}
+.g0{background:linear-gradient(135deg,#7c5cff,#5c9bff)}.g1{background:linear-gradient(135deg,#ff5cb8,#ff8a5c)}.g2{background:linear-gradient(135deg,#27e0c2,#5c9bff)}.g3{background:linear-gradient(135deg,#ffb85c,#ff5c5c)}.g4{background:linear-gradient(135deg,#a05cff,#ff5cb8)}
+.gch{background:linear-gradient(135deg,#ff8a5c,#ff5cb8)}
+.gvip{background:linear-gradient(135deg,#ffc83d,#ff8a3d);box-shadow:0 0 0 2px #ffc83d66}
+/* تیک آبی */
+.vt{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:bold;margin-inline-start:5px;vertical-align:middle;box-shadow:0 0 8px #2f9bff88;line-height:1}
+.prem{display:inline-block;background:linear-gradient(135deg,#ffc83d,#ff8a3d);color:#3a2300;font-size:10px;font-weight:bold;border-radius:8px;padding:2px 7px;margin-inline-start:6px;vertical-align:middle}
+.top{padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h2{font-size:26px;font-weight:800;flex:1}
+.top small{display:block;color:var(--mut);font-size:12px;font-weight:normal;margin-top:2px}
+.round{width:42px;height:42px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--txt);flex-shrink:0}
+.round.hot{background:linear-gradient(135deg,var(--a),var(--b))}
+.search{margin:0 20px 12px;background:var(--card);border-radius:16px;padding:13px 16px;font-size:14px;width:calc(100% - 40px)}
+.stories{display:flex;gap:14px;padding:0 20px 14px;overflow-x:auto;min-height:0;flex-shrink:0}
+.stories::-webkit-scrollbar{display:none}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mut);cursor:pointer;flex-shrink:0;max-width:64px}
+.st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.ring{width:60px;height:60px;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--c),var(--a),var(--b))}
+.ring .av{width:100%;height:100%;border:3px solid var(--bg);font-size:22px}
+.chats{flex:1;background:var(--card);border-radius:30px 30px 0 0;padding:10px 0;overflow-y:auto}
+.sec{padding:8px 22px 2px;font-size:12px;color:var(--mut)}
+.row{display:flex;gap:13px;align-items:center;padding:12px 20px;cursor:pointer}
+.row:active{background:var(--card2)}
+.row .av{width:54px;height:54px;font-size:21px}
+.row .m{flex:1;min-width:0}
+.row .m b{font-size:16px;display:block;margin-bottom:4px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m span.s{font-size:13px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .e{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:11px;color:var(--mut)}
+.dot{position:absolute;bottom:0;left:0;width:15px;height:15px;border-radius:50%;background:var(--c);border:3px solid var(--card)}
+.bd{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-radius:11px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;padding:0 6px}
+.tag{display:inline-block;font-size:11px;border-radius:8px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;font-weight:normal}
+.tag.sus{background:#ff5c7a33;color:#ff8da1}
+.tag.chn{background:#ff8a5c33;color:#ffb08a}
+.noone{padding:30px;text-align:center;color:var(--mut);font-size:14px;line-height:2}
+.alert{margin:0 20px 10px;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.8;background:#ff5c7a22;border:1px solid #ff5c7a66;color:#ffb3c0}
+.alert.info{background:#27e0c218;border-color:#27e0c255;color:#a5f5e8}
+.alert.warn{background:#ffb85c22;border-color:#ffb85c66;color:#ffd9a8}
+.ch{display:flex;align-items:center;gap:12px;padding:10px 14px 12px;background:#12123099;border-bottom:1px solid var(--line)}
+.ch .av{width:44px;height:44px;font-size:18px}
+.ch .t{flex:1;min-width:0}.ch .t b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch .t span{font-size:12px;color:var(--mut)}.ch .t span.on{color:var(--c)}.ch .t span.sus{color:#ff8da1}.ch .t span.vt{color:#fff;font-size:10px}.ch .t span.prem{color:#3a2300;font-size:10px}
+.ch .round{width:38px;height:38px;font-size:18px;background:var(--card)}
+.msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+.older{align-self:center;background:var(--card2);color:var(--mut);font-size:12px;padding:7px 16px;border-radius:14px}
+.bub{max-width:80%;padding:9px 14px 6px;border-radius:20px;font-size:15px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+.bub small{display:block;font-size:10px;opacity:.65;margin-top:1px;text-align:left}
+.me{align-self:flex-start;background:linear-gradient(135deg,var(--a),#9a5cff);border-top-right-radius:6px;box-shadow:0 8px 20px #7c5cff44}
+.ot{align-self:flex-end;background:var(--card2);border-top-left-radius:6px}
+.ot.vip{background:linear-gradient(135deg,#2a2150,#3a2560);border:1px solid #ffc83d55}
+.who{display:block;font-size:12px;font-weight:bold;color:var(--c);margin-bottom:1px}
+.empty{margin:auto;color:var(--mut);font-size:14px;text-align:center}
+form.bar{display:flex;gap:10px;align-items:center;padding:10px 14px 14px}
+form.bar input{flex:1;border-radius:22px;padding:14px 18px}
+.send{width:50px;height:50px;border-radius:50%!important;background:linear-gradient(135deg,var(--a),var(--b));font-size:20px;box-shadow:0 8px 22px #ff5cb855;flex-shrink:0}
+.footbar{padding:10px 14px 14px}
+.hint{font-size:13px;text-align:right;padding:0 6px;line-height:1.8;color:var(--mut)}
+.hint.ok{color:var(--c)}.hint.bad{color:#ff8da1}.hint.warn{color:#ffd9a8}
+.hint button{background:none;color:var(--c);text-decoration:underline;padding:0 2px;font-size:13px;direction:ltr;display:inline}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s;border-color:#ff5c7a!important}
+.code{width:100%;text-align:center;letter-spacing:10px;font-size:26px;font-weight:bold;direction:ltr;padding:14px}
+/* مدیریت */
+.astat{display:flex;gap:10px;padding:0 20px 12px}
+.astat div{flex:1;background:var(--card);border-radius:16px;padding:10px;text-align:center;font-size:12px;color:var(--mut)}
+.astat b{display:block;font-size:20px;color:var(--txt);margin-bottom:2px}
+.alist{flex:1;overflow-y:auto;background:var(--card);border-radius:30px 30px 0 0;padding:10px 0}
+.row small{display:block;font-size:11px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
+/* پنجره */
+#modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+#modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow-y:auto}
+.sheet h3{font-size:19px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--card2);color:var(--mut);padding:10px 14px;border-radius:14px;font-size:13px}
+.chips button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:bold}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);gap:10px}
+.kv b{color:var(--txt);font-weight:normal;direction:rtl}.kv b.ltr{direction:ltr}
+#net{position:fixed;top:0;left:0;right:0;background:#b45309;color:#fff;text-align:center;font-size:13px;padding:4px;z-index:30;display:none}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:40;max-width:90%;text-align:center}
+
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px #2f9bff88}50%{box-shadow:0 0 15px #2f9bffcc,0 0 3px #fff9}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wob{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.16)}}
+.vt{animation:pulse 2.2s ease-in-out infinite}
+.prem{background:linear-gradient(90deg,#ffc83d,#ff8a3d,#ffe27a,#ffc83d);background-size:200% 100%;animation:shine 3s linear infinite}
+.se{display:inline-block;margin-inline-start:5px;animation:floaty 1.8s ease-in-out infinite;font-size:14px}
+.avimg{background-size:cover;background-position:center;color:transparent}
+.stk{font-size:64px;line-height:1.15;animation:wob 1.6s ease-in-out infinite;display:inline-block}
+.bub.sticker{background:none!important;box-shadow:none!important;border:none!important;padding:2px 6px}
+.bub img.mi,.bub video.mi{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:14px;margin:2px 0 4px;background:#0006;cursor:pointer}
+.bub{cursor:pointer}
+.rpl{border-right:3px solid var(--c);background:#0003;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:12px;color:#d8d6ff;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.rpl b{display:block;color:var(--c);font-size:11px}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px;white-space:normal}
+.rx span{background:#0004;border:1px solid #fff2;border-radius:12px;padding:1px 8px;font-size:12px}
+.rx span.mine{background:#7c5cff88;border-color:var(--c)}
+#reply-bar{display:none;margin:0 14px;background:var(--card);border-radius:14px 14px 0 0;padding:8px 12px;font-size:12px;color:var(--mut);align-items:center;gap:10px;border-right:3px solid var(--c)}
+#reply-bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#reply-bar button{background:none;color:var(--mut);font-size:16px;padding:0 4px}
+form.bar .round{width:44px;height:44px;border-radius:50%}
+#viewer{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column;user-select:none}
+#viewer.show{display:flex}
+#viewer .bars{display:flex;gap:4px;padding:12px 12px 6px}
+#viewer .bars i{flex:1;height:3px;background:#fff4;border-radius:2px;overflow:hidden}
+#viewer .bars i b{display:block;height:100%;width:0;background:#fff}
+#viewer .vh{display:flex;align-items:center;gap:10px;padding:6px 12px;color:#fff;font-size:15px}
+#viewer .vh .av{width:36px;height:36px;font-size:15px}
+#viewer .vh button{background:#fff2;border-radius:50%;width:36px;height:36px;font-size:16px}
+#viewer .vb{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#viewer .vb img,#viewer .vb video{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .cap{padding:14px 18px calc(18px + env(safe-area-inset-bottom));color:#fff;text-align:center;font-size:15px;background:linear-gradient(transparent,#000a)}
+.rep{margin:8px 16px;background:var(--card2);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.rep b.h{font-size:15px}
+.rep .meta{color:var(--mut);font-size:12px;line-height:1.7}
+.rep .why{background:#0003;border-radius:10px;padding:8px 10px;color:#ffd9a8}
+.rep .snap{background:#0003;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.8;max-height:180px;overflow-y:auto;color:var(--mut);white-space:pre-wrap}
+.rep .acts{display:flex;gap:8px}.rep .acts button{flex:1;padding:11px;border-radius:12px;font-size:13px;font-weight:bold}
+.pbig{width:96px;height:96px;font-size:38px;margin:0 auto}
+.stkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stkgrid button{background:var(--card2);border-radius:16px;font-size:36px;padding:10px 0}
+.stkgrid.lock button{opacity:.45}
+.badge{background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;margin-inline-start:4px}
+.ring.vip{background:linear-gradient(135deg,#ffc83d,#ff8a3d,#ff5cb8)}
+.ring.add .av{background:var(--card2);font-size:26px;color:var(--c)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.tag.live{background:#ff3d5c33;color:#ff8da1;animation:blink 1.4s infinite}
+#vpanel{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);left:10px;right:10px;z-index:25;background:linear-gradient(135deg,#ff3d5c,#a05cff);border-radius:18px;padding:10px 14px;display:none;align-items:center;gap:10px;color:#fff;font-size:14px;box-shadow:0 10px 30px #000a}
+#vpanel .lv{animation:blink 1.4s infinite}
+#vpanel span.t{flex:1;line-height:1.6}
+#vpanel button{background:#fff3;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:bold}
+#voice-bar .alert{display:flex;align-items:center;gap:10px}
+#voice-bar .alert span{flex:1}
+#voice-bar .alert button{background:linear-gradient(135deg,#ff3d5c,#ff5cb8);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="net">اتصال قطع است... در حال تلاش دوباره</div>
+<div id="toast"></div>
+
+<!-- آدرس سرور (فقط در اپ اندروید) -->
+<div id="s-server" class="screen center">
+  <div class="card">
+    <div class="logo">⚡</div>
+    <h1>آدرس سرور</h1>
+    <p>آدرسی که از Railway گرفتی رو اینجا بنویس. فقط یک بار لازمه.</p>
+    <input id="server-in" type="url" dir="ltr" placeholder="https://something.up.railway.app" autocapitalize="none" autocomplete="off">
+    <button class="btn" id="server-ok">ذخیره و ادامه</button>
+  </div>
+</div>
+
+<!-- در حال اتصال -->
+<div id="s-load" class="screen center">
+  <div class="logo">⚡</div>
+  <h1>در حال اتصال...</h1>
+  <p id="load-msg">لطفاً صبر کن</p>
+  <button id="load-change" class="ghost" style="display:none">تغییر آدرس سرور</button>
+</div>
+
+<!-- ورود / ثبت‌نام -->
+<div id="s-auth" class="screen center">
+  <div class="card">
+    <div class="logo">⚡</div>
+    <h1>اسپید نت</h1>
+    <p style="text-align:center;margin-top:-6px">با دوستات، سریع و امن حرف بزن</p>
+    <div class="tabs">
+      <button id="tab-login" class="on">ورود</button>
+      <button id="tab-register">ثبت‌نام</button>
+    </div>
+    <div id="step1" class="col">
+      <input id="a-user" placeholder="👤  نام کاربری" autocapitalize="none" autocomplete="off">
+      <div id="u-state" class="hint" style="display:none"></div>
+      <input id="a-pass" type="password" placeholder="🔒  رمز عبور" autocomplete="off">
+      <input id="a-pass2" type="password" placeholder="🔒  تکرار رمز عبور" autocomplete="off" style="display:none">
+    </div>
+    <div class="err" id="a-err"></div>
+    <button class="btn" id="a-go">ورود</button>
+    <button id="a-server" class="ghost" style="display:none">تغییر آدرس سرور</button>
+  </div>
+</div>
+
+<!-- لیست گفتگوها -->
+<div id="s-list" class="screen">
+  <div class="top">
+    <h2>گفتگوها<small id="me-name"></small></h2>
+    <button class="round" id="admin-btn" title="مدیریت" style="display:none">🛡️</button>
+    <button class="round" id="prof-btn" title="پروفایل من">👤</button>
+    <button class="round hot" id="new-ch" title="کانال جدید">➕</button>
+    <button class="round" id="logout" title="خروج">⏻</button>
+  </div>
+  <div id="my-alert"></div>
+  <input class="search" id="search" placeholder="🔍  جستجوی کاربر یا کانال...">
+  <button class="ghost" id="join-link" style="margin:-6px 20px 6px;text-align:right;color:var(--c)">🔗 پیوستن به گروه با لینک دعوت</button>
+  <div class="stories" id="stories"></div>
+  <div class="chats" id="list"></div>
+</div>
+
+<!-- صفحه‌ی گفتگو -->
+<div id="s-chat" class="screen">
+  <div class="ch">
+    <button class="round" id="back">→</button>
+    <div class="av g0" id="chat-av"></div>
+    <div class="t" id="chat-head"><b id="chat-title"></b><span id="chat-sub"></span></div>
+    <button class="round" id="voice-btn" title="وایس زنده" style="display:none">🎙️</button>
+  </div>
+  <div id="chat-alert" style="padding-top:10px"></div>
+  <div id="voice-bar"></div>
+  <div class="msgs" id="msgs"></div>
+  <div id="reply-bar"></div>
+  <form class="bar" id="send-form">
+    <button type="submit" class="send">➤</button>
+    <input id="text" placeholder="پیام..." autocomplete="off">
+    <button type="button" class="round" id="btn-stk" title="استیکر">🎭</button>
+    <button type="button" class="round" id="btn-att" title="عکس و ویدیو">📎</button>
+  </form>
+  <div class="footbar" id="foot" style="display:none"></div>
+</div>
+
+<!-- پنل مدیریت -->
+<div id="s-admin" class="screen">
+  <div class="top">
+    <button class="round" id="admin-back">→</button>
+    <h2>🛡️ مدیریت</h2>
+  </div>
+  <div class="astat" id="astat"></div>
+  <div style="padding:0 20px 10px" class="col">
+    <div class="tabs"><button id="at-users" class="on">کاربران</button><button id="at-reports">گزارش‌ها</button><button id="at-bc">پیام همگانی</button></div>
+    <div id="ad-ctl" class="col">
+      <div class="tabs"><button id="af-all" class="on">همه</button><button id="af-sus">تعلیق‌شده‌ها</button></div>
+      <input id="admin-q" placeholder="🔍  جستجوی نام کاربری...">
+    </div>
+  </div>
+  <div class="alist" id="alist"></div>
+</div>
+
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="file-in" accept="image/*,video/*" style="display:none">
+<input type="file" id="file-st" accept="image/*,video/*" style="display:none">
+<input type="file" id="file-av" accept="image/*" style="display:none">
+<div id="viewer"></div>
+<div id="vpanel"></div>
+
+<script src="config.js"></script>
+<script src="socket.io.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var DEFAULT_SERVER = 'https://speedapk-production.up.railway.app'; // ← آدرس رِیل‌وی اینجا (مثلا https://xxx.up.railway.app)
+  var BUILT_IN = (window.SERVER_URL || DEFAULT_SERVER || '').trim();
+  if (BUILT_IN && !/^https?:\/\//i.test(BUILT_IN)) BUILT_IN = 'https://' + BUILT_IN;
+  BUILT_IN = BUILT_IN.replace(/\/+$/, '');
+  var server = native ? (BUILT_IN || lsGet('server')) : location.origin;
+  var socket = null, me = null, cur = null, mode = 'login', q = '';
+  var chats = {};          // کلید: 'all' | 'c:ID' | نام کاربر
+  var msgs = {}, moreOld = {};
+  var searchRes = null, searchTimer = null;
+  var curChannel = null;   // اطلاعات کانال بازِ فعلی
+
+  // ---------- ابزارها ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function grad(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 5; return 'g' + h; }
+  function show(id) {
+    var all = document.querySelectorAll('.screen');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('show');
+    $(id).classList.add('show');
+  }
+  var toastTimer;
+  function toast(t) {
+    var e = $('toast'); e.textContent = t; e.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { e.style.display = 'none'; }, 3000);
+  }
+  function fmtTime(ts) { try { return new Date(ts).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function fmtDate(ts) { try { return new Date(ts).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } }
+  function isSusp(s) { return !!(s && (s.forever || (s.until && s.until > Date.now()))); }
+  function suspText(s) { return s.forever ? 'برای همیشه' : 'تا ' + fmtDate(s.until); }
+  function tick(verified) { if (!verified) return null; var t = el('span', 'vt', '✓'); t.title = 'حساب پرمیوم'; return t; }
+  function nameWith(name, verified, extra) {
+    var f = document.createDocumentFragment();
+    f.appendChild(document.createTextNode(name));
+    var t = tick(verified); if (t) f.appendChild(t);
+    if (extra) f.appendChild(extra);
+    return f;
+  }
+  function isCh(k) { return k.indexOf('c:') === 0; }
+  function setAlert(box, cls, text) {
+    box.innerHTML = '';
+    if (text) { var a = el('div', 'alert ' + cls, text); box.appendChild(a); }
+  }
+  function mediaUrl(n) { return server + '/f/' + n; }
+  function semoji(e) { return e ? el('span', 'se', e) : null; }
+  function dn(u) { return (u && (u.name || u.username)) || ''; }
+  function avatar(key, name, size, img, kind) {
+    var av = el('div', 'av');
+    if (img) { av.className += ' g0 avimg'; av.style.backgroundImage = 'url("' + mediaUrl(img) + '")'; return av; }
+    if (key === 'all') { av.className += ' g0'; av.textContent = '📢'; }
+    else if (isCh(key)) { av.className += ' gch'; av.textContent = kind === 'group' ? '👥' : '📣'; }
+    else { av.className += ' ' + grad(name); av.textContent = name.charAt(0).toUpperCase(); }
+    return av;
+  }
+  var REACT = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👏', '🎉'], PREM_REACT = ['💎', '⚡', '👑', '🦄', '🚀', '💜'];
+  var STICKERS = ['🔥', '💜', '⚡', '🚀', '🎉', '😎', '🤩', '👑', '💎', '🦄', '🌈', '🥳'];
+  var STATUS_EMOJIS = ['⚡', '👑', '💎', '🔥', '🚀', '🦄', '🌟', '💜', '🎯', '😎'];
+  function previewOf(m) { return m.sticker ? '🎭 استیکر' : ((m.mk === 'image' ? '📷 عکس' : m.mk === 'video' ? '🎬 ویدیو' : '') + (m.mk && m.text ? ' ' : '') + (m.text || '')); }
+
+  // ---------- آپلود عکس و ویدیو ----------
+  function prepImage(file, cb) {
+    if (file.type.indexOf('image/') !== 0 || file.type === 'image/gif' || file.size < 300 * 1024) { cb(file); return; }
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(function (b) { cb(b || file); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(file); };
+    img.src = url;
+  }
+  function uploadFile(file, cb) {
+    if (!file) return;
+    if (file.type.indexOf('video/') === 0 && file.size > 25 * 1024 * 1024) { toast('ویدیو حداکثر ۲۵ مگابایت'); return; }
+    if (file.type.indexOf('image/') !== 0 && file.type.indexOf('video/') !== 0) { toast('فقط عکس یا ویدیو'); return; }
+    toast('⏳ در حال ارسال فایل...');
+    prepImage(file, function (f) {
+      var type = f.type || file.type; if (type === 'video/x-m4v') type = 'video/mp4';
+      fetch(server + '/upload', { method: 'POST', headers: { 'content-type': type, 'x-token': lsGet('token') || '' }, body: f })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok) { $('toast').style.display = 'none'; cb(j); } else toast((j && j.error) || 'آپلود نشد'); })
+        .catch(function () { toast('آپلود نشد. اینترنت رو چک کن'); });
+    });
+  }
+
+  // ---------- اتصال ----------
+  function connect() {
+    if (socket) { socket.removeAllListeners(); socket.disconnect(); }
+    me = null;
+    show('s-load');
+    $('load-msg').textContent = 'لطفاً صبر کن';
+    $('load-change').style.display = native && !BUILT_IN ? 'block' : 'none';
+    socket = io(server, { transports: ['websocket', 'polling'] });
+
+    socket.on('connect', function () {
+      $('net').style.display = 'none';
+      var u = lsGet('user'), t = lsGet('token');
+      if (u && t) {
+        socket.emit('resume', { token: t }, function (r) {
+          if (r && r.ok) enter(r.me);
+          else { lsDel('token'); show('s-auth'); }
+        });
+      } else { show('s-auth'); }
+    });
+    socket.on('disconnect', function () { $('net').style.display = 'block'; me = null; vcCleanup(); });
+    socket.on('connect_error', function () {
+      $('load-msg').textContent = 'اتصال برقرار نشد. آدرس سرور و اینترنت رو چک کن؛ دوباره تلاش می‌کنم...';
+    });
+    socket.on('message', onMessage);
+    bindExtra();
+    socket.on('presence', onPresence);
+    socket.on('my-status', function (d) {
+      if (!me) return;
+      me.susp = d.susp;
+      renderMyAlert(); if (cur) renderChatState();
+      toast(isSusp(d.susp) ? '⛔ حساب شما تعلیق شد' : '✅ تعلیق حساب شما برداشته شد');
+    });
+    socket.on('channel-removed', function (d) {
+      var k = 'c:' + d.id;
+      delete chats[k];
+      if (cur === k) { toast('این کانال حذف شد'); closeChat(true); }
+      renderList();
+    });
+  }
+
+  function bindExtra() {
+    socket.on('reaction', onReaction);
+    socket.on('voice-state', function (d) {
+      var c = chats[d.key]; if (c) { c.live = d.live; c.liveCount = d.count; c.liveNames = d.names || []; }
+      if (VC.key === d.key) { VC.count = d.count; vcLabel(); }
+      if (cur === d.key) renderVoiceUi(); renderList();
+    });
+    socket.on('voice-peer-join', function (d) { if (VC.key !== d.key) return; VC.names[d.peer] = { name: d.name, muted: false }; vcLabel(); });
+    socket.on('voice-peer-leave', function (d) { if (VC.key !== d.key) return; vcDrop(d.peer); vcLabel(); });
+    socket.on('voice-peer-state', function (d) { if (VC.key === d.key && VC.names[d.peer]) { VC.names[d.peer].muted = d.muted; vcLabel(); } });
+    socket.on('voice-signal', vcSignal);
+    socket.on('kicked', function (d) {
+      var k = 'c:' + d.id; delete chats[k];
+      if (VC.key === k) { socket.emit('voice-leave', {}, function () {}); vcCleanup(); }
+      if (cur === k) closeChat(true);
+      renderList(); toast('🚫 از گروه حذف شدی');
+    });
+    socket.on('group-role', function (d) {
+      var c = chats['c:' + d.id]; if (c && c.info) { c.info.role = d.role; c.info.canManage = d.role === 'admin' || c.info.mine; }
+      toast(d.role === 'admin' ? '🛡️ مدیر گروه شدی' : 'مدیریتت برداشته شد'); if (cur === 'c:' + d.id) renderChatState();
+    });
+    socket.on('channel-updated', function (d) {
+      var c = chats['c:' + d.id]; if (c) { c.verified = d.verified; if (c.info) c.info.verified = d.verified; }
+      renderList(); if (cur === 'c:' + d.id) renderChatState();
+    });
+    socket.on('my-info', function (info) { if (!me) return; var adm = me.admin; me = info; me.admin = adm || info.admin; setMeName(); if (cur) renderChatState(); });
+    socket.on('new-report', function () { if (me && me.admin) { toast('🚩 گزارش جدید رسید'); adminStats(); } });
+  }
+  function setMeName() {
+    $('me-name').textContent = '';
+    $('me-name').appendChild(nameWith('سلام ' + (me.name || me.username) + ' 👋', me.verified, semoji(me.verified ? me.emoji : '')));
+  }
+
+  function enter(info) {
+    me = info;
+    setMeName();
+    $('admin-btn').style.display = info.admin ? 'flex' : 'none';
+    renderMyAlert();
+    chats = {}; msgs = {}; moreOld = {};
+    loadChats(); loadStories();
+    if (pendingJoin) { var pj = pendingJoin; pendingJoin = null; setTimeout(function () { showPreview(pj); }, 400); }
+    if (cur) openChat(cur, true); else show('s-list');
+  }
+
+  function renderMyAlert() {
+    var s = me && me.susp;
+    setAlert($('my-alert'), '', '');
+    if (isSusp(s)) {
+      var txt = '⛔ حساب شما ' + suspText(s) + ' تعلیق است. فعلاً نمی‌تونی پیام بدی یا کانال بسازی.' + (s.reason ? '\nدلیل: ' + s.reason : '');
+      setAlert($('my-alert'), '', txt);
+    }
+  }
+
+  // ---------- لیست گفتگوها ----------
+  function loadChats() {
+    socket.emit('chats', {}, function (r) {
+      if (!r || !r.ok) return;
+      chats = {};
+      if (r.group) {
+        chats['all'] = { key: 'all', name: 'گروه عمومی', type: 'group', unread: r.group.unread, last: r.group.last ? { text: (r.group.last.from + ': ' + r.group.last.text), time: r.group.last.time } : null };
+      }
+      (r.channels || []).forEach(function (c) {
+        chats['c:' + c.id] = { key: 'c:' + c.id, name: c.name, type: 'channel', info: c, verified: c.verified, unread: c.unread, last: c.last };
+      });
+      (r.chats || []).forEach(function (c) {
+        chats[c.username] = userChat(c, { unread: c.unread, last: c.last ? { text: (c.last.mine ? 'شما: ' : '') + c.last.text, time: c.last.time } : null });
+      });
+      watchAll();
+      renderList();
+    });
+  }
+  function userChat(u, extra) {
+    var o = { key: u.username, username: u.username, name: dn(u), type: 'user', verified: !!u.verified, avatar: u.avatar || '', emoji: u.emoji || '', online: u.online, susp: u.susp, blocked: !!u.blocked, unread: 0, last: null };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  function watchAll() {
+    var names = [];
+    Object.keys(chats).forEach(function (k) { if (chats[k].type === 'user') names.push(k); });
+    if (cur && !isCh(cur) && cur !== 'all' && names.indexOf(cur) < 0) names.push(cur);
+    socket.emit('watch', { names: names }, function (r) {
+      if (!r || !r.ok) return;
+      r.list.forEach(applyPresence);
+      renderList(); if (cur) renderChatState();
+    });
+  }
+
+  function applyPresence(p) {
+    var c = chats[p.username];
+    if (c) {
+      if ('online' in p) c.online = p.online; if ('susp' in p) c.susp = p.susp; if ('verified' in p) c.verified = p.verified;
+      if ('avatar' in p) c.avatar = p.avatar; if ('emoji' in p) c.emoji = p.emoji; if ('name' in p) c.name = p.name || p.username;
+    }
+    if (searchRes) searchRes.users.forEach(function (u) { if (u.username === p.username) { for (var k in p) u[k] = p[k]; } });
+  }
+  function onPresence(p) { applyPresence(p); renderList(); if (cur === p.username) renderChatState(); }
+
+  function sortedKeys() {
+    var keys = Object.keys(chats);
+    keys.sort(function (a, b) {
+      var ta = chats[a].last ? chats[a].last.time : 0, tb = chats[b].last ? chats[b].last.time : 0;
+      return tb - ta;
+    });
+    return keys;
+  }
+
+  function row(key, title, verified, sub, opts) {
+    opts = opts || {};
+    var r = el('div', 'row');
+    var av = avatar(key, title, 0, opts.img, opts.kind);
+    if (verified && key !== 'all' && !isCh(key)) av.className += ' gvip';
+    if (opts.online) av.appendChild(el('span', 'dot'));
+    var m = el('div', 'm');
+    var b = el('b'); b.appendChild(nameWith(title, verified, semoji(opts.emoji)));
+    if (opts.susp) b.appendChild(el('span', 'tag sus', '⛔ تعلیق'));
+    if (opts.blocked) b.appendChild(el('span', 'tag sus', '🚫 مسدود'));
+    if (opts.chTag) b.appendChild(el("span", "tag chn", opts.kind === 'group' ? 'گروه 🔒' : 'کانال'));
+    if (opts.live) b.appendChild(el('span', 'tag live', '🔴 زنده'));
+    var s = el('span', 's', sub);
+    m.appendChild(b); m.appendChild(s);
+    r.appendChild(av); r.appendChild(m);
+    var e = el('div', 'e');
+    if (opts.time) e.appendChild(document.createTextNode(fmtTime(opts.time)));
+    if (opts.unread) e.appendChild(el('div', 'bd', String(opts.unread)));
+    if (e.childNodes.length) r.appendChild(e);
+    return r;
+  }
+
+  // ---------- استوری ----------
+  var storyGroups = [];
+  function loadStories() { socket.emit('stories', {}, function (r) { if (r && r.ok) { storyGroups = r.list; if (!searchRes) renderList(); } }); }
+  function renderStoryBar(st) {
+    var add = el('div', 'st'); var ring = el('div', 'ring add'); var a = el('div', 'av', '＋'); ring.appendChild(a);
+    add.appendChild(ring); add.appendChild(el('span', '', 'استوری تو'));
+    add.onclick = function () { if (me && isSusp(me.susp)) { toast('حساب شما تعلیق است'); return; } $('file-st').click(); };
+    st.appendChild(add);
+    storyGroups.forEach(function (g, gi) {
+      var s = el('div', 'st'); var rg = el('div', 'ring' + (g.admin ? ' vip' : ''));
+      rg.appendChild(avatar(g.username, g.name || g.username, 0, g.avatar));
+      s.appendChild(rg); s.appendChild(el('span', '', g.username === me.username ? 'استوری من' : (g.name || g.username)));
+      s.onclick = function () { viewStories(gi); };
+      st.appendChild(s);
+    });
+  }
+  $('file-st').onchange = function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    uploadFile(f, function (j) {
+      openModal(function (sh) {
+        sh.appendChild(el('h3', '', '📸 استوری جدید'));
+        var pv = j.kind === 'image' ? el('img') : el('video');
+        pv.src = mediaUrl(j.name); pv.style.cssText = 'width:100%;max-height:260px;object-fit:contain;border-radius:16px;background:#000'; if (j.kind === 'video') { pv.muted = true; pv.controls = true; }
+        var cap = el('input'); cap.placeholder = 'توضیح (اختیاری)'; cap.maxLength = 150;
+        var go = el('button', 'btn', 'انتشار استوری (۲۴ ساعت)');
+        go.onclick = function () {
+          go.disabled = true;
+          socket.emit('story-add', { media: j.name, caption: cap.value }, function (r) {
+            go.disabled = false;
+            if (r && r.ok) { closeModal(); toast('✅ استوری منتشر شد'); loadStories(); } else toast((r && r.error) || 'خطا');
+          });
+        };
+        sh.appendChild(pv); sh.appendChild(cap); sh.appendChild(go);
+      });
+    });
+  };
+
+  // نمایشگر تمام‌صفحه (استوری و عکس/ویدیوی پیام)
+  var V = { g: null, i: 0, timer: null };
+  function closeViewer() { clearTimeout(V.timer); var v = $('viewer'); v.innerHTML = ''; v.classList.remove('show'); V.g = null; }
+  function viewMedia(name, kind, caption) {
+    var v = $('viewer'); v.innerHTML = '';
+    var h = el('div', 'vh'); var x = el('button', '', '✕'); x.onclick = closeViewer; h.appendChild(x); v.appendChild(h);
+    var vb = el('div', 'vb'); var m = el(kind === 'video' ? 'video' : 'img'); m.src = mediaUrl(name);
+    if (kind === 'video') { m.controls = true; m.autoplay = true; m.setAttribute('playsinline', ''); }
+    vb.appendChild(m); v.appendChild(vb);
+    if (caption) v.appendChild(el('div', 'cap', caption));
+    v.classList.add('show');
+    try { history.pushState({ s: 'viewer' }, ''); } catch (e) {}
+  }
+  function viewStories(gi) {
+    V.g = storyGroups[gi]; V.i = 0; V.gi = gi;
+    $('viewer').classList.add('show');
+    try { history.pushState({ s: 'viewer' }, ''); } catch (e) {}
+    showStory();
+  }
+  function nextStory(d) {
+    clearTimeout(V.timer);
+    V.i += d;
+    if (V.i < 0) V.i = 0;
+    if (V.i >= V.g.items.length) { var ng = V.gi + 1; if (ng < storyGroups.length) { V.gi = ng; V.g = storyGroups[ng]; V.i = 0; } else { closeViewer(); return; } }
+    showStory();
+  }
+  function showStory() {
+    var g = V.g, it = g.items[V.i], v = $('viewer'); v.innerHTML = ''; clearTimeout(V.timer);
+    var bars = el('div', 'bars'); var fills = [];
+    g.items.forEach(function (x, i) { var t = el('i'); var b = el('b'); if (i < V.i) b.style.width = '100%'; t.appendChild(b); bars.appendChild(t); fills.push(b); });
+    v.appendChild(bars);
+    var h = el('div', 'vh');
+    var x = el('button', '', '✕'); x.onclick = function (e) { e.stopPropagation(); closeViewer(); };
+    h.appendChild(avatar(g.username, g.name || g.username, 0, g.avatar));
+    var nm = el('b'); nm.appendChild(nameWith(g.name || g.username, g.verified)); nm.style.flex = '1';
+    h.appendChild(nm); h.appendChild(el('small', '', fmtTime(it.time)));
+    if (g.username === me.username || me.admin) {
+      var d = el('button', '', '🗑'); d.onclick = function (e) { e.stopPropagation(); if (confirm('این استوری پاک بشه؟')) socket.emit('story-delete', { id: it.id }, function (r) { if (r && r.ok) { closeViewer(); loadStories(); } }); };
+      h.appendChild(d);
+    }
+    h.appendChild(x); v.appendChild(h);
+    var vb = el('div', 'vb'); var m = el(it.kind === 'video' ? 'video' : 'img'); m.src = mediaUrl(it.media);
+    vb.appendChild(m); v.appendChild(vb);
+    if (it.caption) v.appendChild(el('div', 'cap', it.caption));
+    vb.onclick = function (e) { var r = vb.getBoundingClientRect(); nextStory((e.clientX - r.left) > r.width * 0.66 ? -1 : 1); };
+    var f = fills[V.i];
+    if (it.kind === 'video') {
+      m.autoplay = true; m.muted = false; m.setAttribute('playsinline', '');
+      m.onended = function () { nextStory(1); };
+      m.ontimeupdate = function () { if (m.duration) f.style.width = (m.currentTime / m.duration * 100) + '%'; };
+    } else {
+      f.style.transition = 'width 5s linear'; setTimeout(function () { f.style.width = '100%'; }, 30);
+      V.timer = setTimeout(function () { nextStory(1); }, 5000);
+    }
+  }
+
+  function renderList() {
+    var box = $('list'); box.innerHTML = '';
+    var st = $('stories'); st.innerHTML = '';
+
+    if (searchRes) {
+      if (searchRes.loading) { box.appendChild(el('div', 'noone', 'در حال جستجو...')); st.style.display = 'none'; return; }
+      st.style.display = 'none';
+      if (searchRes.channels.length) {
+        box.appendChild(el('div', 'sec', 'کانال‌ها'));
+        searchRes.channels.forEach(function (c) {
+          var r = row('c:' + c.id, c.name, c.verified, c.members + ' عضو' + (c.joined ? ' • عضو هستی' : ''), { chTag: true });
+          r.onclick = function () { chats['c:' + c.id] = chats['c:' + c.id] || { key: 'c:' + c.id, name: c.name, type: 'channel', info: c, verified: c.verified, unread: 0, last: null }; openChat('c:' + c.id); };
+          box.appendChild(r);
+        });
+      }
+      if (searchRes.users.length) {
+        box.appendChild(el('div', 'sec', 'کاربران'));
+        searchRes.users.forEach(function (u) {
+          var r = row(u.username, dn(u), u.verified, '@' + u.username + ' • ' + (isSusp(u.susp) ? 'تعلیق‌شده' : (u.online ? 'آنلاین' : 'آفلاین')), { online: u.online, susp: isSusp(u.susp), img: u.avatar, emoji: u.emoji });
+          r.onclick = function () { if (!chats[u.username]) chats[u.username] = userChat(u, {}); openChat(u.username); };
+          box.appendChild(r);
+        });
+      }
+      if (!searchRes.users.length && !searchRes.channels.length) box.appendChild(el('div', 'noone', 'چیزی پیدا نشد 🔍'));
+      return;
+    }
+
+    var keys = sortedKeys();
+    renderStoryBar(st); st.style.display = 'flex';
+
+    keys.forEach(function (k) {
+      var c = chats[k];
+      var sub = c.last ? c.last.text : (c.type === 'channel' ? (c.info.members + ' عضو') : 'گفتگو رو شروع کن');
+      var r = row(k, c.name, c.verified, sub, { live: c.live, online: c.type === 'user' && c.online, susp: c.type === 'user' && isSusp(c.susp), blocked: c.blocked, img: c.avatar, emoji: c.emoji, time: c.last && c.last.time, unread: c.unread, chTag: c.type === 'channel', kind: c.info && c.info.kind });
+      r.onclick = function () { openChat(k); };
+      box.appendChild(r);
+    });
+    if (!keys.length) box.appendChild(el('div', 'noone', 'هنوز گفتگویی نداری.\nبالا جستجو کن و دوستات رو پیدا کن 🚀'));
+  }
+
+  $('search').oninput = function () {
+    q = this.value.trim().replace(/^@/, '');
+    clearTimeout(searchTimer);
+    if (q.length < 2) { searchRes = null; renderList(); return; }
+    searchRes = { loading: true, users: [], channels: [] }; renderList();
+    searchTimer = setTimeout(function () {
+      socket.emit('search-users', { q: q }, function (r) {
+        if (!searchRes || q.length < 2) return;
+        searchRes = { loading: false, users: (r && r.list) || [], channels: (r && r.channels) || [] };
+        renderList();
+      });
+    }, 300);
+  };
+
+  // ---------- گفتگو ----------
+  function chatInfo() { return chats[cur] || {}; }
+
+  function renderChatState() {
+    var c = chatInfo();
+    var av = $('chat-av');
+    var fresh = avatar(cur, c.name || cur, 0, c.avatar, c.info && c.info.kind);
+    av.className = fresh.className; av.textContent = fresh.textContent;
+    av.style.cssText = fresh.style.cssText + ';width:44px;height:44px;font-size:18px';
+    var title = $('chat-title'); title.innerHTML = '';
+    title.appendChild(nameWith(c.name || cur, c.verified, semoji(c.emoji)));
+    if (c.verified) title.appendChild(el('span', 'prem', '⭐ پرمیوم'));
+    var sub = $('chat-sub'); sub.className = '';
+    var alertBox = $('chat-alert'); setAlert(alertBox, '', '');
+    var form = $('send-form'), foot = $('foot'), inp = $('text');
+    form.style.display = 'flex'; foot.style.display = 'none'; foot.innerHTML = '';
+    inp.disabled = false; inp.placeholder = 'پیام...';
+    var mySusp = me && isSusp(me.susp);
+
+    if (cur === 'all') {
+      sub.textContent = 'گروه عمومی';
+      if (me.groupMode === 'readonly' && !me.admin) { form.style.display = 'none'; foot.style.display = 'block'; foot.appendChild(el('div', 'alert info', '📢 فقط مدیر می‌تونه توی این گروه پیام بذاره.')); }
+    } else if (isCh(cur)) {
+      var ci = c.info || {};
+      sub.textContent = (ci.members != null ? ci.members + ' عضو' : 'کانال') + (ci.owner ? ' • مالک: ' + ci.owner : '');
+      if (!ci.joined) {
+        form.style.display = 'none'; foot.style.display = 'block';
+        var jb = el('button', 'btn', 'عضویت در کانال'); jb.onclick = function () { joinChannel(ci.id); };
+        foot.appendChild(jb);
+      } else if (!ci.canPost) {
+        form.style.display = 'none'; foot.style.display = 'block';
+        foot.appendChild(el('div', 'alert info', '📣 فقط مالک کانال می‌تونه پست بذاره. برای گزینه‌ها، روی نام کانال بالا بزن.'));
+      }
+    } else {
+      if (isSusp(c.susp)) { sub.textContent = '⛔ تعلیق‌شده'; sub.className = 'sus'; }
+      else { sub.textContent = c.online ? '● آنلاین' : 'آفلاین'; sub.className = c.online ? 'on' : ''; }
+      if (isSusp(c.susp)) setAlert(alertBox, 'warn', '⛔ این کاربر ' + (c.susp.forever ? 'برای همیشه' : suspText(c.susp)) + ' تعلیق شده و فعلاً نمی‌تونه جواب بده.');
+      if (c.blocked) {
+        form.style.display = 'none'; foot.style.display = 'block';
+        var ub = el('button', 'btn soft', '🚫 این کاربر مسدوده؛ رفع مسدودی');
+        ub.onclick = function () { doBlock(cur, false); };
+        foot.appendChild(ub);
+      }
+    }
+    renderVoiceUi();
+    if (mySusp && form.style.display !== 'none') {
+      inp.disabled = true; inp.placeholder = 'حساب شما تعلیق است';
+      setAlert(alertBox, '', '⛔ حساب شما ' + suspText(me.susp) + ' تعلیق است.' + (me.susp.reason ? '\nدلیل: ' + me.susp.reason : ''));
+    }
+  }
+
+  function doBlock(username, on) {
+    socket.emit('block', { username: username, on: on }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      if (chats[username]) chats[username].blocked = on;
+      closeModal(); renderList(); if (cur === username) renderChatState();
+      toast(on ? '🚫 مسدود شد' : '✅ رفع مسدودی شد');
+    });
+  }
+
+  function openChat(key, silent) {
+    cur = key; clearReply();
+    if (chats[key]) chats[key].unread = 0;
+    searchRes = null; $('search').value = ''; q = '';
+    $('msgs').innerHTML = '';
+    renderChatState();
+    show('s-chat');
+    if (!silent) { try { history.pushState({ s: 'chat' }, ''); } catch (e) {} }
+    if (!isCh(key) && key !== 'all') watchAll();
+    if (key === 'all' || isCh(key)) socket.emit('voice-status', { key: key }, function (r) { if (r && r.ok && chats[key]) { chats[key].live = r.live; chats[key].liveCount = r.count; chats[key].liveNames = r.names || []; if (cur === key) renderVoiceUi(); renderList(); } });
+    socket.emit('history', { with: key }, function (r) {
+      if (!r || !r.ok) return;
+      msgs[key] = r.list; moreOld[key] = r.more;
+      renderMsgs(true);
+      socket.emit('read', { with: key }, function () {});
+    });
+  }
+
+  function bubble(m) {
+    var b = el('div');
+    var mine = m.from === me.username;
+    b.className = 'bub ' + (mine ? 'me' : 'ot') + (!mine && m.fv ? ' vip' : '') + (m.sticker ? ' sticker' : '');
+    if (!mine && (cur === 'all' || isCh(cur))) {
+      var w = el('span', 'who'); w.appendChild(nameWith(m.from, m.fv)); b.appendChild(w);
+    }
+    if (m.reply) { var qd = el('div', 'rpl'); qd.appendChild(el('b', '', m.reply.from)); qd.appendChild(document.createTextNode(m.reply.text || '')); b.appendChild(qd); }
+    if (m.sticker) b.appendChild(el('span', 'stk', m.sticker));
+    if (m.media) {
+      var mi = el(m.mk === 'video' ? 'video' : 'img', 'mi'); mi.src = mediaUrl(m.media);
+      if (m.mk === 'video') { mi.preload = 'metadata'; mi.muted = true; mi.setAttribute('playsinline', ''); } else mi.loading = 'lazy';
+      mi.onclick = function (e) { e.stopPropagation(); viewMedia(m.media, m.mk, m.text); };
+      b.appendChild(mi);
+    }
+    if (m.text) b.appendChild(document.createTextNode(m.text));
+    var jm = m.text && m.text.match(/\/join\/([a-f0-9]{16})/);
+    if (jm) { var jb2 = el('button', 'btn soft', '🔗 پیوستن به گروه'); jb2.style.cssText = 'margin-top:6px;padding:10px;font-size:14px'; jb2.onclick = function (e) { e.stopPropagation(); showPreview(jm[1]); }; b.appendChild(jb2); }
+    b.appendChild(el('small', '', fmtTime(m.time)));
+    if (m.rx && m.rx.length) {
+      var rx = el('div', 'rx');
+      m.rx.forEach(function (x) {
+        var sp = el('span', x.mine ? 'mine' : '', x.e + ' ' + x.n);
+        sp.onclick = function (e) { e.stopPropagation(); reactTo(m, x.e); };
+        rx.appendChild(sp);
+      });
+      b.appendChild(rx);
+    }
+    b.onclick = function () { msgMenu(m); };
+    return b;
+  }
+
+  function reactTo(m, emoji) {
+    socket.emit('react', { to: cur, id: m.id, emoji: emoji }, function (r) { if (!r || !r.ok) toast((r && r.error) || 'خطا'); });
+  }
+  function msgMenu(m) {
+    if (!me) return;
+    openModal(function (sh) {
+      var chipsR = el('div', 'chips'); chipsR.style.justifyContent = 'center';
+      REACT.concat(me.verified ? PREM_REACT : []).forEach(function (e) {
+        var b = el('button', '', e); b.style.fontSize = '24px';
+        b.onclick = function () { closeModal(); reactTo(m, e); };
+        chipsR.appendChild(b);
+      });
+      sh.appendChild(chipsR);
+      if (!me.verified) sh.appendChild(el('p', '', '⭐ ری‌اکشن‌های ویژه (💎 ⚡ 👑 🦄) فقط برای حساب‌های پرمیوم است.'));
+      if ($('send-form').style.display !== 'none') {
+        var rb = el('button', 'btn soft', '↩ پاسخ');
+        rb.onclick = function () { closeModal(); setReply(m); };
+        sh.appendChild(rb);
+      }
+      if (m.text) {
+        var cb = el('button', 'btn soft', '📋 کپی متن');
+        cb.onclick = function () { try { navigator.clipboard.writeText(m.text); } catch (e) {} closeModal(); toast('کپی شد'); };
+        sh.appendChild(cb);
+      }
+    });
+  }
+  function onReaction(ev) {
+    if (!me) return;
+    var key = (isCh(ev.to) || ev.to === 'all') ? ev.to : (ev.user === me.username ? ev.to : ev.user);
+    var list = msgs[key]; if (!list) return;
+    var m = null; for (var i = 0; i < list.length; i++) if (list[i].id === ev.id) { m = list[i]; break; }
+    if (!m) return;
+    m.rx = m.rx || []; var mineU = ev.user === me.username;
+    if (ev.prev) { m.rx.forEach(function (x) { if (x.e === ev.prev) { x.n--; if (mineU) x.mine = false; } }); m.rx = m.rx.filter(function (x) { return x.n > 0; }); }
+    if (ev.now) {
+      var f = m.rx.filter(function (x) { return x.e === ev.now; })[0];
+      if (f) { f.n++; if (mineU) f.mine = true; } else m.rx.push({ e: ev.now, n: 1, mine: mineU });
+    }
+    if (cur === key) { var box = $('msgs'), t = box.scrollTop; renderMsgs(false); box.scrollTop = t; }
+  }
+
+  var replyTo = null;
+  function setReply(m) {
+    replyTo = { id: m.id };
+    var rb = $('reply-bar'); rb.style.display = 'flex'; rb.innerHTML = '';
+    rb.appendChild(el('span', '', '↩ پاسخ به ' + m.from + ': ' + previewOf(m).slice(0, 50)));
+    var x = el('button', '', '✕'); x.onclick = clearReply; rb.appendChild(x);
+    $('text').focus();
+  }
+  function clearReply() { replyTo = null; $('reply-bar').style.display = 'none'; }
+
+  function renderMsgs(scrollDown) {
+    var box = $('msgs'); box.innerHTML = '';
+    var list = msgs[cur] || [];
+    if (moreOld[cur]) {
+      var ob = el('button', 'older', '⬆ پیام‌های قبلی');
+      ob.onclick = loadOlder; box.appendChild(ob);
+    }
+    if (!list.length) box.appendChild(el('div', 'empty', cur === 'all' || isCh(cur) ? 'هنوز پستی نیست.' : 'هنوز پیامی نیست. اولین پیام رو بفرست! 👋'));
+    list.forEach(function (m) { box.appendChild(bubble(m)); });
+    if (scrollDown) box.scrollTop = box.scrollHeight;
+  }
+
+  function loadOlder() {
+    var list = msgs[cur] || []; if (!list.length) return;
+    var key = cur, box = $('msgs'), prevH = box.scrollHeight;
+    socket.emit('history', { with: key, before: list[0].id }, function (r) {
+      if (!r || !r.ok || cur !== key) return;
+      msgs[key] = r.list.concat(msgs[key]); moreOld[key] = r.more;
+      renderMsgs(false);
+      box.scrollTop = box.scrollHeight - prevH;
+    });
+  }
+
+  function onMessage(m) {
+    if (!me) return;
+    var key = m.to === 'all' ? 'all' : (isCh(m.to) ? m.to : (m.from === me.username ? m.to : m.from));
+    var c = chats[key];
+    var pv = previewOf(m);
+    var preview = key === 'all' ? m.from + ': ' + pv : (m.from === me.username && !isCh(key) ? 'شما: ' + pv : pv);
+    if (!c) {
+      if (isCh(key)) { loadChats(); return; }
+      c = chats[key] = userChat({ username: key, verified: !!m.fv, online: true, susp: null }, {});
+      loadChats();
+    }
+    c.last = { text: preview.slice(0, 80), time: m.time };
+    if (!msgs[key]) msgs[key] = [];
+    if (msgs[key].some(function (x) { return x.id === m.id; })) { renderList(); return; }
+    msgs[key].push(m);
+    if (cur === key && $('s-chat').classList.contains('show')) {
+      var box = $('msgs');
+      var empty = box.querySelector('.empty'); if (empty) empty.remove();
+      box.appendChild(bubble(m)); box.scrollTop = box.scrollHeight;
+      socket.emit('read', { with: key }, function () {});
+    } else if (m.from !== me.username) {
+      c.unread = (c.unread || 0) + 1;
+    }
+    if (c.type === 'user' && !('susp' in c)) watchAll();
+    renderList();
+  }
+
+  function closeChat(fromHistory) {
+    cur = null; curChannel = null; clearReply(); renderList(); show('s-list');
+  }
+
+  function sendPayload(p, restore) {
+    p.to = cur; if (replyTo) p.reply = replyTo.id;
+    socket.emit('send', p, function (r) {
+      if (!r || !r.ok) {
+        if (restore) restore();
+        toast((r && r.error) || 'ارسال نشد');
+        if (r && r.suspended && me) { me.susp = r.susp; renderMyAlert(); renderChatState(); }
+      } else clearReply();
+    });
+  }
+  $('send-form').onsubmit = function (e) {
+    e.preventDefault();
+    var inp = $('text'); var text = inp.value.trim();
+    if (!text || !cur || inp.disabled) return;
+    inp.value = '';
+    sendPayload({ text: text }, function () { inp.value = text; });
+    inp.focus();
+  };
+  $('btn-att').onclick = function () { if (!$('text').disabled) $('file-in').click(); };
+  $('file-in').onchange = function () {
+    var f = this.files[0]; this.value = ''; if (!f || !cur) return;
+    var key = cur;
+    uploadFile(f, function (j) {
+      if (cur !== key) return;
+      var inp = $('text'), t = inp.value.trim(); inp.value = '';
+      sendPayload({ media: j.name, text: t }, function () { inp.value = t; });
+    });
+  };
+  $('btn-stk').onclick = function () {
+    if ($('text').disabled) return;
+    openModal(function (sh) {
+      sh.appendChild(el('h3', '', '🎭 استیکرها'));
+      if (!me.verified) sh.appendChild(el('div', 'alert warn', '⭐ استیکرها فقط برای حساب‌های پرمیوم است.'));
+      var g = el('div', 'stkgrid' + (me.verified ? '' : ' lock'));
+      STICKERS.forEach(function (e) {
+        var b = el('button', '', e);
+        b.onclick = function () { if (!me.verified) { toast('⭐ فقط پرمیوم‌ها'); return; } closeModal(); sendPayload({ sticker: e }); };
+        g.appendChild(b);
+      });
+      sh.appendChild(g);
+    });
+  };
+
+  // ---------- وایس گروهی (همه می‌تونن صحبت کنن) ----------
+  var VC = { key: null, pcs: {}, names: {}, muted: false }, vcTimer = null;
+  function iceCfg(list) { return { iceServers: list && list.length ? list : [{ urls: 'stun:stun.l.google.com:19302' }] }; }
+  function vcDrop(id) {
+    var e = VC.pcs[id];
+    if (e) { try { e.pc.close(); } catch (x) {} if (e.audio) { try { e.audio.pause(); e.audio.srcObject = null; e.audio.remove(); } catch (x) {} } delete VC.pcs[id]; }
+    delete VC.names[id];
+  }
+  function vcCleanup() {
+    try { if (VC.local) VC.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    Object.keys(VC.pcs || {}).forEach(vcDrop);
+    clearInterval(vcTimer);
+    VC = { key: null, pcs: {}, names: {}, muted: false };
+    $('vpanel').style.display = 'none'; $('vpanel').innerHTML = '';
+    if (cur) renderVoiceUi();
+  }
+  function vcLabel() {
+    var t = $('vpanel').querySelector('.t'); if (!t) return;
+    t.textContent = '';
+    t.appendChild(el('span', 'lv', '🔴 '));
+    var list = Object.keys(VC.names).map(function (id) { return (VC.names[id].muted ? '🔇' : '🎙️') + (VC.names[id].name === me.username ? 'من' : VC.names[id].name); });
+    t.appendChild(document.createTextNode('وایس • ' + list.length + ' نفر  ' + list.join('  ') + '  ' + fmtDur(Date.now() - VC.start)));
+  }
+  function fmtDur(ms) { var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s = s % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function renderVPanel() {
+    var p = $('vpanel'); p.innerHTML = ''; p.style.display = 'flex';
+    p.appendChild(el('span', 't'));
+    var mute = el('button', '', VC.local ? '🎙️' : '🚫'); mute.id = 'vmute';
+    mute.onclick = function () {
+      if (!VC.local) { toast('میکروفون نداری؛ فقط گوش می‌دی'); return; }
+      var tr = VC.local.getAudioTracks()[0]; tr.enabled = !tr.enabled; VC.muted = !tr.enabled;
+      mute.textContent = tr.enabled ? '🎙️' : '🔇';
+      if (VC.names[socket.id]) VC.names[socket.id].muted = VC.muted;
+      socket.emit('voice-mute', { muted: VC.muted }, function () {}); vcLabel();
+      toast(tr.enabled ? 'میکروفونت روشن شد' : 'میکروفونت قطع شد');
+    };
+    var lv = el('button', '', 'خروج'); lv.onclick = function () { socket.emit('voice-leave', {}, function () { vcCleanup(); toast('از وایس خارج شدی'); }); };
+    p.appendChild(mute); p.appendChild(lv);
+    vcLabel(); clearInterval(vcTimer); vcTimer = setInterval(vcLabel, 1000);
+  }
+  function renderVoiceUi() {
+    var vb = $('voice-btn'), bar = $('voice-bar'); bar.innerHTML = '';
+    var c = chats[cur] || {};
+    var can = !!me && ((cur === 'all' && me.groupMode !== 'off') || (cur && isCh(cur) && c.info && c.info.joined));
+    vb.style.display = can ? 'flex' : 'none';
+    vb.style.background = VC.key === cur ? '#ff3d5c' : '';
+    if (can && c.live && VC.key !== cur) {
+      var a = el('div', 'alert'); a.appendChild(el('span', '', '🔴 وایس زنده • ' + (c.liveCount || 0) + ' نفر' + (c.liveNames && c.liveNames.length ? ' (' + c.liveNames.join('، ') + ')' : '')));
+      var jb = el('button', '', '🎙️ پیوستن'); jb.onclick = function () { voiceJoin(cur); };
+      a.appendChild(jb); bar.appendChild(a);
+    }
+  }
+  $('voice-btn').onclick = function () {
+    if (!cur) return;
+    if (VC.key === cur) { socket.emit('voice-leave', {}, function () { vcCleanup(); toast('از وایس خارج شدی'); }); return; }
+    voiceJoin(cur);
+  };
+  function voiceJoin(key) {
+    if (VC.key) { toast('اول از وایس فعلی خارج شو'); return; }
+    if (!window.RTCPeerConnection) { toast('این دستگاه از وایس پشتیبانی نمی‌کنه'); return; }
+    var go = function (stream) {
+      socket.emit('voice-join', { key: key }, function (r) {
+        if (!r || !r.ok) { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); toast((r && r.error) || 'خطا'); return; }
+        VC = { key: key, local: stream, pcs: {}, names: {}, ice: r.iceServers, muted: false, count: r.peers.length + 1, start: Date.now() };
+        VC.names[socket.id] = { name: me.username, muted: false };
+        r.peers.forEach(function (p) { VC.names[p.id] = { name: p.name, muted: !!p.muted }; vcCall(p.id); });
+        renderVPanel(); renderVoiceUi();
+        toast(stream ? '🎙️ وارد وایس شدی' : '🔊 وارد شدی (بدون میکروفون، فقط گوش می‌دی)');
+      });
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(go).catch(function () { toast('اجازه‌ی میکروفون داده نشد؛ فقط گوش می‌دی'); go(null); });
+    } else go(null);
+  }
+  function vcMakePc(id) {
+    var pc = new RTCPeerConnection(iceCfg(VC.ice)); var e = { pc: pc, pend: [], audio: null }; VC.pcs[id] = e;
+    pc.ontrack = function (ev) {
+      if (!e.audio) { e.audio = document.createElement('audio'); e.audio.autoplay = true; e.audio.setAttribute('playsinline', ''); e.audio.style.display = 'none'; document.body.appendChild(e.audio); }
+      e.audio.srcObject = ev.streams[0];
+      var pr = e.audio.play(); if (pr && pr.catch) pr.catch(function () { toast('برای شنیدن صدا، یه بار روی صفحه بزن'); });
+    };
+    pc.onicecandidate = function (ev) { if (ev.candidate) socket.emit('voice-signal', { to: id, data: { c: ev.candidate } }, function () {}); };
+    return e;
+  }
+  function vcCall(id) {
+    var e = vcMakePc(id), pc = e.pc;
+    if (VC.local) VC.local.getTracks().forEach(function (t) { pc.addTrack(t, VC.local); });
+    else pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () {
+      socket.emit('voice-signal', { to: id, data: { sdp: pc.localDescription } }, function () {});
+    }).catch(function () {});
+  }
+  function vcDrain(e) { e.pend.forEach(function (c) { e.pc.addIceCandidate(c).catch(function () {}); }); e.pend = []; }
+  function vcSignal(m) {
+    if (!VC.key || VC.key !== m.key) return;
+    var data = m.data || {}, e = VC.pcs[m.from];
+    if (!e && data.sdp && data.sdp.type === 'offer') e = vcMakePc(m.from);
+    if (!e) return;
+    var pc = e.pc;
+    if (data.sdp) {
+      pc.setRemoteDescription(data.sdp).then(function () {
+        vcDrain(e);
+        if (data.sdp.type !== 'offer') return;
+        if (VC.local) VC.local.getTracks().forEach(function (t) { pc.addTrack(t, VC.local); });
+        return pc.createAnswer().then(function (a) { return pc.setLocalDescription(a); }).then(function () {
+          socket.emit('voice-signal', { to: m.from, data: { sdp: pc.localDescription } }, function () {});
+        });
+      }).catch(function () {});
+    } else if (data.c) { if (pc.remoteDescription) pc.addIceCandidate(data.c).catch(function () {}); else e.pend.push(data.c); }
+  }
+
+  // ---------- پروفایل ----------
+  function showProfile(username) {
+    socket.emit('profile-get', { username: username }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      var p = r.profile;
+      openModal(function (sh) {
+        var av = avatar(p.username, dn(p), 0, p.avatar); av.className += ' pbig' + (p.verified ? ' gvip' : '');
+        sh.appendChild(av);
+        var h = el('h3'); h.appendChild(nameWith(dn(p), p.verified, semoji(p.emoji)));
+        if (p.verified) h.appendChild(el('span', 'prem', '⭐ پرمیوم'));
+        sh.appendChild(h);
+        var u = el('p', '', '@' + p.username); u.style.textAlign = 'center'; sh.appendChild(u);
+        if (p.bio) { var bp = el('p', '', p.bio); bp.style.cssText = 'text-align:center;color:var(--txt)'; sh.appendChild(bp); }
+        var k = el('div', 'kv'); k.appendChild(el('span', '', 'عضویت')); k.appendChild(el('b', '', fmtDate(p.created))); sh.appendChild(k);
+        if (isSusp(p.susp)) sh.appendChild(el('div', 'alert warn', '⛔ این کاربر ' + suspText(p.susp) + ' تعلیق است.'));
+        if (!p.me && !p.admin) {
+          var bb = el('button', p.blockedByMe ? 'btn soft' : 'btn soft', p.blockedByMe ? '✅ رفع مسدودی' : '🚫 مسدود کردن');
+          bb.onclick = function () { doBlock(p.username, !p.blockedByMe); };
+          var rp = el('button', 'btn red', '🚩 گزارش این کاربر');
+          rp.onclick = function () { reportSheet({ kind: 'user', username: p.username }, p.username); };
+          sh.appendChild(bb); sh.appendChild(rp);
+        }
+      });
+    });
+  }
+
+  function reportSheet(target, label) {
+    openModal(function (sh) {
+      sh.appendChild(el('h3', '', '🚩 گزارش ' + label));
+      sh.appendChild(el('p', '', 'دلیل گزارش رو انتخاب کن. مدیر بررسی می‌کنه و اگه تخلف باشه بن می‌کنه.'));
+      var sel = 'اسپم و تبلیغ'; var chips = el('div', 'chips');
+      ['اسپم و تبلیغ', 'توهین و آزار', 'محتوای نامناسب', 'کلاهبرداری', 'موارد دیگر'].forEach(function (t) {
+        var b = el('button', t === sel ? 'on' : '', t);
+        b.onclick = function () { sel = t; Array.prototype.forEach.call(chips.children, function (x) { x.className = ''; }); b.className = 'on'; };
+        chips.appendChild(b);
+      });
+      var more = el('textarea'); more.placeholder = 'توضیح بیشتر (اختیاری)'; more.maxLength = 200;
+      var go = el('button', 'btn red', 'ارسال گزارش');
+      go.onclick = function () {
+        go.disabled = true;
+        var d = { kind: target.kind, username: target.username, id: target.id, reason: sel + (more.value.trim() ? ' — ' + more.value.trim() : '') };
+        socket.emit('report', d, function (r) {
+          go.disabled = false;
+          if (r && r.ok) { closeModal(); toast('✅ گزارش برای مدیر ارسال شد'); } else toast((r && r.error) || 'خطا');
+        });
+      };
+      sh.appendChild(chips); sh.appendChild(more); sh.appendChild(go);
+    });
+  }
+
+  var avCb = null;
+  $('file-av').onchange = function () { var f = this.files[0]; this.value = ''; if (f && avCb) uploadFile(f, function (j) { if (j.kind === 'image' && avCb) avCb(j.name); else toast('فقط عکس'); }); };
+  $('prof-btn').onclick = function () {
+    var newAv, newEmoji;
+    openModal(function (sh) {
+      sh.appendChild(el('h3', '', '👤 پروفایل من'));
+      var av = avatar(me.username, me.name || me.username, 0, me.avatar); av.className += ' pbig'; av.style.cursor = 'pointer';
+      var avBox = el('div'); avBox.appendChild(av); sh.appendChild(avBox);
+      var ch = el('button', 'ghost', '📷 تغییر عکس پروفایل'); sh.appendChild(ch);
+      var setAv = function (name) {
+        newAv = name; var a2 = avatar(me.username, me.name || me.username, 0, name || ''); a2.className += ' pbig'; avBox.innerHTML = ''; avBox.appendChild(a2);
+      };
+      avCb = setAv;
+      ch.onclick = av.onclick = function () { $('file-av').click(); };
+      var rm = el('button', 'ghost', 'حذف عکس'); rm.onclick = function () { setAv(''); newAv = ''; }; sh.appendChild(rm);
+      var nm = el('input'); nm.placeholder = 'اسم نمایشی (اختیاری)'; nm.maxLength = 30; nm.value = me.name || '';
+      var bio = el('textarea'); bio.placeholder = 'درباره‌ی من (اختیاری)'; bio.maxLength = 100; bio.value = me.bio || '';
+      sh.appendChild(el('div', 'kv')).appendChild(el('span', '', 'نام کاربری: @' + me.username));
+      sh.appendChild(nm); sh.appendChild(bio);
+      if (me.verified) {
+        sh.appendChild(el('p', '', '⭐ علامت ویژه‌ی کنار اسمت (متحرک):'));
+        var chips = el('div', 'chips'); newEmoji = me.emoji || '';
+        var none = el('button', newEmoji ? '' : 'on', 'هیچی'); chips.appendChild(none);
+        var all = [none];
+        none.onclick = function () { newEmoji = ''; all.forEach(function (x) { x.className = ''; }); none.className = 'on'; };
+        STATUS_EMOJIS.forEach(function (e) {
+          var b = el('button', e === newEmoji ? 'on' : '', e); all.push(b);
+          b.onclick = function () { newEmoji = e; all.forEach(function (x) { x.className = ''; }); b.className = 'on'; };
+          chips.appendChild(b);
+        });
+        sh.appendChild(chips);
+      } else sh.appendChild(el('p', '', '⭐ علامت متحرک و استیکرها مخصوص حساب‌های پرمیوم است.'));
+      var er = el('div', 'err');
+      var save = el('button', 'btn', 'ذخیره');
+      save.onclick = function () {
+        save.disabled = true; er.textContent = '';
+        var d = { name: nm.value, bio: bio.value };
+        if (newAv !== undefined) d.avatar = newAv;
+        if (me.verified && newEmoji !== undefined) d.emoji = newEmoji;
+        socket.emit('profile-update', d, function (r) {
+          save.disabled = false;
+          if (r && r.ok) { me = r.me; setMeName(); closeModal(); toast('✅ ذخیره شد'); loadStories(); } else er.textContent = (r && r.error) || 'خطا';
+        });
+      };
+      sh.appendChild(er); sh.appendChild(save);
+      sh.appendChild(el('p', '', '🔒 تغییر رمز:'));
+      var o = el('input'); o.type = 'password'; o.placeholder = 'رمز فعلی';
+      var n = el('input'); n.type = 'password'; n.placeholder = 'رمز جدید (حداقل ۴ حرف)';
+      var pb = el('button', 'btn soft', 'تغییر رمز');
+      pb.onclick = function () {
+        pb.disabled = true;
+        socket.emit('change-password', { old: o.value, new: n.value }, function (r) {
+          pb.disabled = false;
+          if (r && r.ok) { o.value = n.value = ''; toast('✅ رمز عوض شد'); } else toast((r && r.error) || 'خطا');
+        });
+      };
+      sh.appendChild(o); sh.appendChild(n); sh.appendChild(pb);
+    });
+  };
+
+  // ---------- کانال‌ها ----------
+  function openModal(build) {
+    var sh = $('sheet'); sh.innerHTML = ''; build(sh);
+    $('modal').classList.add('show');
+  }
+  function closeModal() { $('modal').classList.remove('show'); }
+  $('modal').onclick = function (e) { if (e.target === this) closeModal(); };
+
+  $('new-ch').onclick = function () {
+    if (me && isSusp(me.susp)) { toast('حساب شما تعلیق است'); return; }
+    openModal(function (sh) {
+      var kind = 'channel';
+      sh.appendChild(el('h3', '', '➕ ساخت جدید'));
+      var info = el('p', '', '📣 کانال: فقط تو پست می‌ذاری، بقیه با جستجو پیداش می‌کنن و عضو می‌شن.');
+      var chips = el('div', 'chips'); chips.style.justifyContent = 'center';
+      var b1 = el('button', 'on', '📣 کانال'), b2 = el('button', '', '👥 گروه خصوصی');
+      b1.onclick = function () { kind = 'channel'; b1.className = 'on'; b2.className = ''; info.textContent = '📣 کانال: فقط تو پست می‌ذاری، بقیه با جستجو پیداش می‌کنن و عضو می‌شن.'; };
+      b2.onclick = function () { kind = 'group'; b2.className = 'on'; b1.className = ''; info.textContent = '👥 گروه خصوصی: همه‌ی اعضا می‌تونن پیام و وایس بدن. توی جستجو پیدا نمیشه و فقط با لینک دعوت میشه عضو شد. می‌تونی مدیر تعیین کنی و عضو حذف کنی.'; };
+      chips.appendChild(b1); chips.appendChild(b2);
+      var n = el('input'); n.placeholder = 'نام (۳ تا ۳۰ حرف)'; n.maxLength = 30;
+      var d = el('textarea'); d.placeholder = 'توضیحات (اختیاری)'; d.maxLength = 200;
+      var er = el('div', 'err');
+      var go = el('button', 'btn', 'ساخت');
+      go.onclick = function () {
+        go.disabled = true; er.textContent = '';
+        socket.emit('channel-create', { name: n.value, description: d.value, kind: kind }, function (r) {
+          go.disabled = false;
+          if (r && r.ok) {
+            closeModal();
+            var c = r.channel;
+            chats['c:' + c.id] = { key: 'c:' + c.id, name: c.name, type: 'channel', info: c, unread: 0, last: null };
+            openChat('c:' + c.id);
+            toast(c.kind === 'group' ? '✅ گروه ساخته شد. لینک دعوت رو از بالای صفحه (نام گروه) بگیر' : '✅ کانال ساخته شد');
+          } else er.textContent = (r && r.error) || 'خطا';
+        });
+      };
+      sh.appendChild(chips); sh.appendChild(info); sh.appendChild(n); sh.appendChild(d); sh.appendChild(er); sh.appendChild(go);
+    });
+  };
+
+  // ---------- گروه خصوصی: لینک، اعضا، مدیرها ----------
+  var pendingJoin = null;
+  (function () { var m = location.pathname.match(/^\/join\/([a-f0-9]{16})/); if (m) { pendingJoin = m[1]; try { history.replaceState(null, '', '/'); } catch (e) {} } })();
+  $('join-link').onclick = function () {
+    openModal(function (sh) {
+      sh.appendChild(el('h3', '', '🔗 پیوستن با لینک'));
+      sh.appendChild(el('p', '', 'لینک دعوتی که برات فرستادن رو اینجا بچسبون.'));
+      var i = el('input'); i.placeholder = 'لینک دعوت'; i.dir = 'ltr'; i.autocapitalize = 'none';
+      var go = el('button', 'btn', 'بررسی لینک');
+      go.onclick = function () { var m = i.value.match(/([a-f0-9]{16})\s*$/i); if (!m) { toast('لینک درست نیست'); return; } showPreview(m[1].toLowerCase()); };
+      sh.appendChild(i); sh.appendChild(go);
+    });
+  };
+  function showPreview(code) {
+    socket.emit('group-preview', { code: code }, function (r) {
+      if (!r || !r.ok) { closeModal(); toast((r && r.error) || 'لینک معتبر نیست'); return; }
+      var g = r.group;
+      openModal(function (sh) {
+        var av = avatar('c:' + g.id, g.name, 0, '', 'group'); av.className += ' pbig'; sh.appendChild(av);
+        sh.appendChild(el('h3', '', g.name));
+        if (g.description) { var dp = el('p', '', g.description); dp.style.textAlign = 'center'; sh.appendChild(dp); }
+        var k = el('div', 'kv'); k.appendChild(el('span', '', 'مالک')); k.appendChild(el('b', '', g.owner)); sh.appendChild(k);
+        var k2 = el('div', 'kv'); k2.appendChild(el('span', '', 'اعضا')); k2.appendChild(el('b', '', String(g.members))); sh.appendChild(k2);
+        if (g.banned) { sh.appendChild(el('div', 'alert warn', 'از این گروه حذف شدی و نمی‌تونی دوباره عضو بشی.')); return; }
+        var b = el('button', 'btn', g.joined ? 'باز کردن گروه' : '👥 پیوستن به گروه');
+        b.onclick = function () {
+          b.disabled = true;
+          socket.emit('group-join', { code: code }, function (x) {
+            b.disabled = false;
+            if (!x || !x.ok) { toast((x && x.error) || 'خطا'); return; }
+            var c = x.channel, kk = 'c:' + c.id;
+            chats[kk] = { key: kk, name: c.name, type: 'channel', info: c, unread: 0, last: chats[kk] && chats[kk].last };
+            closeModal(); openChat(kk); loadChats();
+          });
+        };
+        sh.appendChild(b);
+      });
+    });
+  }
+  function inviteSheet(c) {
+    socket.emit('group-invite', { id: c.id }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      openModal(function (sh) {
+        sh.appendChild(el('h3', '', '🔗 لینک دعوت'));
+        sh.appendChild(el('p', '', 'هر کسی این لینک رو داشته باشه می‌تونه عضو بشه. فقط به کسایی بده که می‌خوای.'));
+        var link = server + r.path;
+        var i = el('input'); i.value = link; i.readOnly = true; i.dir = 'ltr'; sh.appendChild(i);
+        var cp = el('button', 'btn', '📋 کپی لینک');
+        cp.onclick = function () { try { navigator.clipboard.writeText(link); toast('کپی شد'); } catch (e) { i.select(); toast('لینک رو نگه دار و کپی کن'); } };
+        sh.appendChild(cp);
+        if (navigator.share) { var sb = el('button', 'btn soft', '📤 اشتراک‌گذاری'); sb.onclick = function () { navigator.share({ title: c.name, text: 'به گروه «' + c.name + '» توی اسپید نت بپیوند', url: link }).catch(function () {}); }; sh.appendChild(sb); }
+        if (c.mine) {
+          var rb = el('button', 'btn red', '♻️ ساخت لینک جدید (قبلی باطل میشه)');
+          rb.onclick = function () { if (confirm('لینک قبلی دیگه کار نمی‌کنه. مطمئنی؟')) socket.emit('group-invite', { id: c.id, reset: true }, function (x) { if (x && x.ok) { closeModal(); inviteSheet(c); toast('لینک جدید ساخته شد'); } else toast((x && x.error) || 'خطا'); }); };
+          sh.appendChild(rb);
+        }
+      });
+    });
+  }
+  var ROLE_TXT = { owner: '👑 مالک', admin: '🛡️ مدیر' };
+  function membersSheet(c) {
+    socket.emit('group-members', { id: c.id }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      openModal(function (sh) {
+        sh.appendChild(el('h3', '', '👥 اعضا (' + r.list.length + ')'));
+        var box = el('div'); box.style.cssText = 'margin:0 -20px';
+        r.list.forEach(function (m) {
+          var rw = row(m.username, m.name || m.username, m.verified, ROLE_TXT[m.role] || '@' + m.username, { online: m.online, img: m.avatar });
+          rw.onclick = function () { memberSheet(c, m, r.me); };
+          box.appendChild(rw);
+        });
+        sh.appendChild(box);
+      });
+    });
+  }
+  function memberSheet(c, m, myRole) {
+    openModal(function (sh) {
+      var av = avatar(m.username, m.name || m.username, 0, m.avatar); av.className += ' pbig'; sh.appendChild(av);
+      var h = el('h3'); h.appendChild(nameWith(m.name || m.username, m.verified)); sh.appendChild(h);
+      var u = el('p', '', '@' + m.username + (ROLE_TXT[m.role] ? ' • ' + ROLE_TXT[m.role] : '')); u.style.textAlign = 'center'; sh.appendChild(u);
+      if (m.username !== me.username) {
+        var pb = el('button', 'btn soft', '👤 پروفایل'); pb.onclick = function () { closeModal(); showProfile(m.username); }; sh.appendChild(pb);
+      }
+      if (myRole === 'owner' && m.role !== 'owner') {
+        var ab = el('button', 'btn soft', m.role === 'admin' ? '✖ برداشتن مدیریت' : '🛡️ مدیر کردن');
+        ab.onclick = function () { socket.emit('group-admin', { id: c.id, username: m.username, on: m.role !== 'admin' }, function (x) { if (x && x.ok) { closeModal(); toast('انجام شد'); membersSheet(c); } else toast((x && x.error) || 'خطا'); }); };
+        sh.appendChild(ab);
+      }
+      var canKick = m.username !== me.username && m.role !== 'owner' && (myRole === 'owner' || (myRole === 'admin' && m.role === 'member'));
+      if (canKick) {
+        var kb = el('button', 'btn red', '🚫 حذف از گروه');
+        kb.onclick = function () { if (confirm(m.username + ' از گروه حذف بشه و دیگه نتونه برگرده؟')) socket.emit('group-kick', { id: c.id, username: m.username }, function (x) { if (x && x.ok) { closeModal(); toast('حذف شد'); membersSheet(c); } else toast((x && x.error) || 'خطا'); }); };
+        sh.appendChild(kb);
+      }
+    });
+  }
+  function groupSheet(c) {
+    openModal(function (sh) {
+      var av = avatar('c:' + c.id, c.name, 0, '', 'group'); av.className += ' pbig'; sh.appendChild(av);
+      sh.appendChild(el('h3', '', c.name));
+      if (c.description) { var dp = el('p', '', c.description); dp.style.textAlign = 'center'; sh.appendChild(dp); }
+      var k = el('div', 'kv'); k.appendChild(el('span', '', 'مالک')); k.appendChild(el('b', '', c.owner)); sh.appendChild(k);
+      var k2 = el('div', 'kv'); k2.appendChild(el('span', '', 'اعضا')); k2.appendChild(el('b', '', String(c.members))); sh.appendChild(k2);
+      var k3 = el('div', 'kv'); k3.appendChild(el('span', '', 'نقش تو')); k3.appendChild(el('b', '', ROLE_TXT[c.role] || 'عضو')); sh.appendChild(k3);
+      var mb = el('button', 'btn soft', '👥 اعضا'); mb.onclick = function () { closeModal(); membersSheet(c); }; sh.appendChild(mb);
+      if (c.canManage) { var ib = el('button', 'btn soft', '🔗 لینک دعوت'); ib.onclick = function () { closeModal(); inviteSheet(c); }; sh.appendChild(ib); }
+      if (!c.mine) {
+        var lb = el('button', 'btn soft', 'ترک گروه');
+        lb.onclick = function () { socket.emit('channel-leave', { id: c.id }, function (x) { if (x && x.ok) { closeModal(); delete chats['c:' + c.id]; closeChat(); } else toast((x && x.error) || 'خطا'); }); };
+        sh.appendChild(lb);
+        var rp = el('button', 'btn soft', '🚩 گزارش گروه'); rp.onclick = function () { reportSheet({ kind: 'channel', id: c.id }, 'گروه «' + c.name + '»'); }; sh.appendChild(rp);
+      } else {
+        var db = el('button', 'btn red', '🗑 حذف گروه');
+        db.onclick = function () { if (confirm('گروه برای همه حذف میشه. مطمئنی؟')) socket.emit('channel-delete', { id: c.id }, function (x) { if (x && x.ok) closeModal(); else toast((x && x.error) || 'خطا'); }); };
+        sh.appendChild(db);
+      }
+    });
+  }
+
+  function joinChannel(id) {
+    socket.emit('channel-join', { id: id }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      var k = 'c:' + id, c = r.channel;
+      chats[k] = { key: k, name: c.name, type: 'channel', info: c, unread: 0, last: chats[k] && chats[k].last };
+      renderChatState(); renderList(); toast('✅ عضو کانال شدی');
+    });
+  }
+
+  $('chat-head').onclick = function () {
+    if (!cur || cur === 'all') return;
+    if (!isCh(cur)) { showProfile(cur); return; }
+    var id = Number(cur.slice(2));
+    socket.emit('channel-info', { id: id }, function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'خطا'); return; }
+      var c = r.channel;
+      if (chats[cur]) { chats[cur].info = c; chats[cur].verified = c.verified; renderChatState(); }
+      if (c.kind === 'group') { groupSheet(c); return; }
+      openModal(function (sh) {
+        var h = el('h3'); h.appendChild(nameWith('📣 ' + c.name, c.verified)); if (c.verified) h.appendChild(el('span', 'prem', '⭐ پرمیوم')); sh.appendChild(h);
+        if (c.description) sh.appendChild(el('p', '', c.description));
+        var kv = el('div', 'kv'); kv.appendChild(el('span', '', 'مالک')); var ob = el('b'); ob.style.direction = 'rtl'; ob.appendChild(nameWith(c.owner, c.ownerVerified)); kv.appendChild(ob); sh.appendChild(kv);
+        var kv2 = el('div', 'kv'); kv2.appendChild(el('span', '', 'اعضا')); kv2.appendChild(el('b', '', String(c.members))); sh.appendChild(kv2);
+        if (c.joined && !c.mine) {
+          var lb = el('button', 'btn soft', 'ترک کانال');
+          lb.onclick = function () { socket.emit('channel-leave', { id: id }, function (x) { if (x && x.ok) { closeModal(); delete chats[cur]; closeChat(); } else toast((x && x.error) || 'خطا'); }); };
+          sh.appendChild(lb);
+        }
+        if (!c.mine) {
+          var rp = el('button', 'btn soft', '🚩 گزارش کانال');
+          rp.onclick = function () { reportSheet({ kind: 'channel', id: id }, 'کانال «' + c.name + '»'); };
+          sh.appendChild(rp);
+        }
+        if (me.admin) {
+          var vb = el('button', 'btn soft', c.verified ? '✖ برداشتن تیک آبی' : '✓ دادن تیک آبی به کانال');
+          vb.onclick = function () { socket.emit('admin-verify', { kind: 'channel', id: id, on: !c.verified }, function (x) { if (x && x.ok) { closeModal(); toast(x.verified ? 'تیک آبی داده شد' : 'تیک برداشته شد'); } else toast((x && x.error) || 'خطا'); }); };
+          sh.appendChild(vb);
+        }
+        if (r.canDelete) {
+          var db = el('button', 'btn red', '🗑 حذف کانال');
+          db.onclick = function () { if (confirm('کانال برای همه حذف میشه. مطمئنی؟')) socket.emit('channel-delete', { id: id }, function (x) { if (x && x.ok) closeModal(); else toast((x && x.error) || 'خطا'); }); };
+          sh.appendChild(db);
+        }
+      });
+    });
+  };
+
+  // ---------- پنل مدیریت ----------
+  var aFilter = 'all', aOffset = 0, aTimer = null, aTab = 'users', aRepDone = false;
+  $('admin-btn').onclick = function () {
+    show('s-admin'); try { history.pushState({ s: 'admin' }, ''); } catch (e) {}
+    adminStats(); setTab('users');
+  };
+  $('admin-back').onclick = function () { show('s-list'); };
+  function adminStats() {
+    socket.emit('admin-stats', {}, function (r) {
+      var b = $('astat'); b.innerHTML = '';
+      if (!r || !r.ok) return;
+      [['کل کاربران', r.total], ['آنلاین', r.online], ['تعلیق‌شده', r.suspended], ['گزارش باز', r.reports]].forEach(function (x) {
+        var d = el('div'); d.appendChild(el('b', '', String(x[1]))); d.appendChild(document.createTextNode(x[0])); b.appendChild(d);
+      });
+      var tb = $('at-reports'); tb.textContent = 'گزارش‌ها'; if (r.reports) tb.appendChild(el('span', 'badge', String(r.reports)));
+    });
+  }
+  function setTab(t) {
+    aTab = t;
+    $('at-users').className = t === 'users' ? 'on' : ''; $('at-reports').className = t === 'reports' ? 'on' : ''; $('at-bc').className = t === 'bc' ? 'on' : '';
+    $('ad-ctl').style.display = t === 'users' ? 'flex' : 'none';
+    if (t === 'users') adminLoad(true); else if (t === 'reports') loadReports(); else renderBroadcast();
+  }
+  $('at-users').onclick = function () { setTab('users'); };
+  $('at-reports').onclick = function () { setTab('reports'); };
+  $('at-bc').onclick = function () { setTab('bc'); };
+  function setFilter(f) {
+    aFilter = f; $('af-all').className = f === 'all' ? 'on' : ''; $('af-sus').className = f === 'suspended' ? 'on' : '';
+    adminLoad(true);
+  }
+  $('af-all').onclick = function () { setFilter('all'); };
+  $('af-sus').onclick = function () { setFilter('suspended'); };
+  $('admin-q').oninput = function () { clearTimeout(aTimer); aTimer = setTimeout(function () { adminLoad(true); }, 350); };
+
+  function adminLoad(reset) {
+    if (reset) { aOffset = 0; $('alist').innerHTML = ''; }
+    socket.emit('admin-users', { q: $('admin-q').value.trim(), filter: aFilter, offset: aOffset }, function (r) {
+      if (!r || !r.ok || aTab !== 'users') { if (r && !r.ok) toast(r.error || 'خطا'); return; }
+      var box = $('alist');
+      var old = box.querySelector('.more'); if (old) old.remove();
+      r.list.forEach(function (u) { box.appendChild(adminRow(u)); });
+      aOffset += r.list.length;
+      if (!r.list.length && aOffset === 0) box.appendChild(el('div', 'noone', aFilter === 'suspended' ? 'هیچ کاربری تعلیق نیست 🎉' : 'کاربری پیدا نشد'));
+      if (r.more) { var mb = el('button', 'ghost more', 'نمایش بیشتر'); mb.style.width = '100%'; mb.onclick = function () { adminLoad(false); }; box.appendChild(mb); }
+    });
+  }
+  function adminRow(u) {
+    var susp = isSusp(u.susp);
+    var r = row(u.username, dn(u), u.verified, '@' + u.username + ' • ' + (susp ? ('⛔ ' + suspText(u.susp)) : (u.online ? 'آنلاین' : 'آفلاین')), { online: u.online, img: u.avatar });
+    if (u.admin) r.querySelector('b').appendChild(el('span', 'prem', 'مدیر'));
+    r.onclick = function () { adminSheet(u); };
+    return r;
+  }
+
+  // ----- گزارش‌ها -----
+  function loadReports() {
+    var box = $('alist'); box.innerHTML = '';
+    var tg = el('div', 'tabs'); tg.style.margin = '4px 16px 6px';
+    var b1 = el('button', aRepDone ? '' : 'on', 'باز'), b2 = el('button', aRepDone ? 'on' : '', 'بررسی‌شده');
+    b1.onclick = function () { aRepDone = false; loadReports(); }; b2.onclick = function () { aRepDone = true; loadReports(); };
+    tg.appendChild(b1); tg.appendChild(b2); box.appendChild(tg);
+    socket.emit('admin-reports', { status: aRepDone ? 'done' : 'open' }, function (r) {
+      if (!r || !r.ok || aTab !== 'reports') return;
+      if (!r.list.length) box.appendChild(el('div', 'noone', aRepDone ? 'چیزی نیست' : 'گزارشی نیست 🎉'));
+      r.list.forEach(function (x) {
+        var c = el('div', 'rep');
+        c.appendChild(el('b', 'h', (x.kind === 'channel' ? '📣 کانال: ' : '👤 کاربر: ') + x.target + (x.owner ? '  (مالک: ' + x.owner + ')' : '')));
+        c.appendChild(el('div', 'meta', 'گزارش از: ' + x.reporter + '\n' + x.total + ' گزارش علیه این مورد • ' + fmtDate(x.time) + (aRepDone ? '\nنتیجه: ' + (x.status === 'banned' ? '🔨 بن شد' : 'رد شد') : '')));
+        c.appendChild(el('div', 'why', x.reason || '(بدون توضیح)'));
+        if (x.snapshot && x.snapshot.length) {
+          var sb = el('button', 'ghost', 'نمایش پیام‌های اخیر'); var sn = el('div', 'snap'); sn.style.display = 'none';
+          sn.textContent = x.snapshot.map(function (m) { return m.from + ': ' + m.text; }).join('\n');
+          sb.onclick = function () { sn.style.display = sn.style.display === 'none' ? 'block' : 'none'; };
+          c.appendChild(sb); c.appendChild(sn);
+        }
+        if (!aRepDone) {
+          var acts = el('div', 'acts');
+          var ban = el('button', 'btn red', x.kind === 'channel' ? '🔨 حذف کانال و بن مالک' : '🔨 بن دائمی');
+          ban.onclick = function () { if (confirm('مطمئنی؟')) socket.emit('admin-report-resolve', { id: x.id, action: 'ban' }, function (z) { if (z && z.ok) { toast('انجام شد'); adminStats(); loadReports(); } else toast((z && z.error) || 'خطا'); }); };
+          var no = el('button', 'btn soft', '✖ رد گزارش');
+          no.onclick = function () { socket.emit('admin-report-resolve', { id: x.id, action: 'dismiss' }, function (z) { if (z && z.ok) { adminStats(); loadReports(); } }); };
+          acts.appendChild(ban); acts.appendChild(no); c.appendChild(acts);
+          if (x.kind === 'user') { var dt = el('button', 'ghost', '🔎 بررسی حساب'); dt.onclick = function () { adminSheet({ username: x.target }); }; c.appendChild(dt); }
+        }
+        box.appendChild(c);
+      });
+    });
+  }
+
+  // ----- پیام همگانی -----
+  function renderBroadcast() {
+    var box = $('alist'); box.innerHTML = '';
+    var w = el('div', 'col'); w.style.padding = '10px 20px';
+    w.appendChild(el('p', '', '📢 این پیام توی پیوی همه‌ی کاربرها از طرف تو (با تیک آبی) میاد. برای اطلاع از آپدیت یا خبر مهم.'));
+    var t = el('textarea'); t.placeholder = 'متن پیام...'; t.maxLength = 1000; t.style.height = '140px';
+    var go = el('button', 'btn', '📢 ارسال برای همه');
+    go.onclick = function () {
+      if (!t.value.trim()) return;
+      if (!confirm('این پیام برای همه‌ی کاربران ارسال میشه. مطمئنی؟')) return;
+      go.disabled = true;
+      socket.emit('admin-broadcast', { text: t.value }, function (r) {
+        go.disabled = false;
+        if (r && r.ok) { t.value = ''; toast('✅ برای ' + r.count + ' نفر ارسال شد'); } else toast((r && r.error) || 'خطا');
+      });
+    };
+    w.appendChild(t); w.appendChild(go); box.appendChild(w);
+  }
+
+  var DURS = [['۱ ساعت', 60], ['۱ روز', 1440], ['۷ روز', 10080], ['۳۰ روز', 43200], ['دائمی', -1]];
+  function adminSheet(u0) {
+    socket.emit('admin-user-detail', { username: u0.username }, function (d) {
+      if (!d || !d.ok) { toast((d && d.error) || 'خطا'); return; }
+      var u = d.user, susp = isSusp(u.susp);
+      openModal(function (sh) {
+        var av = avatar(u.username, dn(u), 0, u.avatar); av.className += ' pbig'; sh.appendChild(av);
+        var h = el('h3'); h.appendChild(nameWith(dn(u), u.verified)); sh.appendChild(h);
+        var up = el('p', '', '@' + u.username + (u.bio ? '\n' + u.bio : '')); up.style.textAlign = 'center'; sh.appendChild(up);
+        var kvs = [['عضویت', fmtDate(u.created)], ['وضعیت', susp ? 'تعلیق ' + suspText(u.susp) : 'فعال'], ['پیام‌های فرستاده‌شده', String(d.stats.msgs)], ['استوری‌های فعال', String(d.stats.stories)], ['گزارش علیه او', String(d.stats.reports)], ['تعداد مسدودکننده‌ها', String(d.stats.blockedBy)]];
+        kvs.forEach(function (x) { var k = el('div', 'kv'); k.appendChild(el('span', '', x[0])); k.appendChild(el('b', '', x[1])); sh.appendChild(k); });
+        if (d.reports.length) {
+          sh.appendChild(el('p', '', '🚩 گزارش‌های اخیر:'));
+          var rl = el('div', 'snap'); rl.style.cssText = 'background:#0003;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.8;color:var(--mut);white-space:pre-wrap';
+          rl.textContent = d.reports.map(function (x) { return '• ' + x.reporter + ': ' + (x.reason || '—') + ' (' + (x.status === 'open' ? 'باز' : 'بسته') + ')'; }).join('\n');
+          sh.appendChild(rl);
+        }
+        if (d.channels.length) {
+          sh.appendChild(el('p', '', '📣 کانال‌های او:'));
+          d.channels.forEach(function (c) {
+            var rw = el('div', 'kv'); rw.appendChild(el('span', '', c.name + (c.verified ? ' ✓' : '')));
+            var vb = el('button', 'ghost', c.verified ? 'برداشتن تیک' : 'دادن تیک');
+            vb.onclick = function () { socket.emit('admin-verify', { kind: 'channel', id: c.id, on: !c.verified }, function (x) { if (x && x.ok) { closeModal(); toast('انجام شد'); } else toast((x && x.error) || 'خطا'); }); };
+            rw.appendChild(vb); sh.appendChild(rw);
+          });
+        }
+        if (u.admin) { sh.appendChild(el('div', 'alert info', 'این حساب مدیر است.')); return; }
+        var vv = el('button', 'btn soft', u.verified ? '✖ برداشتن تیک آبی و پرمیوم' : '✓ دادن تیک آبی و پرمیوم');
+        vv.onclick = function () { socket.emit('admin-verify', { kind: 'user', username: u.username, on: !u.verified }, function (x) { if (x && x.ok) { closeModal(); toast(x.verified ? '✓ تیک آبی داده شد' : 'تیک برداشته شد'); if (aTab === 'users') adminLoad(true); } else toast((x && x.error) || 'خطا'); }); };
+        sh.appendChild(vv);
+        if (susp) {
+          if (u.susp.reason) sh.appendChild(el('div', 'alert warn', 'دلیل: ' + u.susp.reason));
+          var ub = el('button', 'btn', '✅ رفع تعلیق');
+          ub.onclick = function () {
+            socket.emit('admin-unsuspend', { username: u.username }, function (r) {
+              if (r && r.ok) { closeModal(); toast('تعلیق برداشته شد'); adminStats(); if (aTab === 'users') adminLoad(true); } else toast((r && r.error) || 'خطا');
+            });
+          };
+          sh.appendChild(ub);
+        } else {
+          sh.appendChild(el('p', '', 'مدت تعلیق رو انتخاب کن:'));
+          var sel = 1440; var chips = el('div', 'chips');
+          DURS.forEach(function (x) {
+            var b = el('button', x[1] === sel ? 'on' : '', x[0]);
+            b.onclick = function () { sel = x[1]; Array.prototype.forEach.call(chips.children, function (y) { y.className = ''; }); b.className = 'on'; };
+            chips.appendChild(b);
+          });
+          var why = el('input'); why.placeholder = 'دلیل تعلیق (اختیاری، کاربر می‌بینه)'; why.maxLength = 200;
+          var sb = el('button', 'btn red', '⛔ تعلیق حساب');
+          sb.onclick = function () {
+            sb.disabled = true;
+            socket.emit('admin-suspend', { username: u.username, forever: sel === -1, minutes: sel, reason: why.value }, function (r) {
+              sb.disabled = false;
+              if (r && r.ok) { closeModal(); toast('حساب تعلیق شد'); adminStats(); if (aTab === 'users') adminLoad(true); } else toast((r && r.error) || 'خطا');
+            });
+          };
+          sh.appendChild(chips); sh.appendChild(why); sh.appendChild(sb);
+        }
+      });
+    });
+  }
+
+  // ---------- دکمه برگشت گوشی ----------
+  window.addEventListener('popstate', function () {
+    if ($('viewer').classList.contains('show')) { closeViewer(); return; }
+    if ($('modal').classList.contains('show')) { closeModal(); return; }
+    if ($('s-admin').classList.contains('show')) { show('s-list'); return; }
+    if (cur) closeChat(true);
+  });
+  $('back').onclick = function () { if (cur) { try { history.back(); } catch (e) { closeChat(); } } };
+
+  // ---------- ورود / ثبت‌نام ----------
+  var pendingEmail = null;
+  function err(t) { $('a-err').textContent = t; }
+  function setMode(m) {
+    mode = m; pendingEmail = null;
+    $('tab-login').className = m === 'login' ? 'on' : '';
+    $('tab-register').className = m === 'register' ? 'on' : '';
+    $('a-pass2').style.display = m === 'register' ? 'block' : 'none';
+    $('a-user').placeholder = m === 'register' ? '👤  نام کاربری (۳ تا ۲۰ حرف)' : '👤  نام کاربری';
+    $('a-go').textContent = m === 'login' ? 'ورود' : 'ساخت حساب';
+    $('u-state').style.display = 'none'; $('a-pass2').value = '';
+    err('');
+  }
+  $('tab-login').onclick = function () { setMode('login'); };
+  $('tab-register').onclick = function () { setMode('register'); };
+
+  // ----- کد جدید، بررسی نام کاربری، هشدار ایمیل اشتباه -----
+  var cdTimer = null;
+
+  var uTimer = null, uSeq = 0;
+  $('a-user').addEventListener('input', function () {
+    var box = $('u-state');
+    if (mode !== 'register') { box.style.display = 'none'; return; }
+    var v = this.value.trim().replace(/^@/, '');
+    clearTimeout(uTimer);
+    if (!v) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    if (!/^[A-Za-z0-9_\u0600-\u06FF]{3,20}$/.test(v)) { box.className = 'hint bad'; box.textContent = '⚠️ نام کاربری باید ۳ تا ۲۰ حرف یا عدد باشد (بدون فاصله)'; return; }
+    box.className = 'hint'; box.textContent = 'در حال بررسی...';
+    var my = ++uSeq;
+    uTimer = setTimeout(function () {
+      if (!socket || !socket.connected) return;
+      socket.emit('check-username', { username: v }, function (r) {
+        if (my !== uSeq || !r || !r.ok) return;
+        if (r.state === 'taken') { box.className = 'hint bad'; box.textContent = '❌ این نام کاربری قبلاً گرفته شده، یکی دیگه انتخاب کن'; }
+        else if (r.state === 'free') { box.className = 'hint ok'; box.textContent = '✅ @' + v + ' آزاده'; }
+      });
+    }, 400);
+  });
+
+
+  function done(r) {
+    lsSet('user', r.username); lsSet('token', r.token);
+    $('a-pass').value = '';
+    setMode('login');
+    enter(r.me);
+  }
+
+  $('a-go').onclick = function () {
+    if (!socket || !socket.connected) { err('به سرور وصل نیستی'); return; }
+    err('');
+    var u = $('a-user').value.trim(), p = $('a-pass').value;
+    if (mode === 'login') {
+      if (!u || !p) { err('نام کاربری و رمز رو بنویس'); return; }
+      socket.emit('login', { username: u, password: p }, function (r) { if (r && r.ok) done(r); else err((r && r.error) || 'خطا'); });
+      return;
+    }
+    if (!u || !p) { err('همه‌ی خانه‌ها رو پر کن'); return; }
+    if (p !== $('a-pass2').value) { err('رمز و تکرارش یکی نیست'); return; }
+    $('a-go').disabled = true;
+    socket.emit('register', { username: u, password: p }, function (r) {
+      $('a-go').disabled = false;
+      if (r && r.ok) done(r); else err((r && r.error) || 'خطا');
+    });
+  };
+
+  $('logout').onclick = function () {
+    var t = lsGet('token');
+    var finish = function () { lsDel('token'); lsDel('user'); cur = null; chats = {}; msgs = {}; connect(); };
+    if (t && socket && socket.connected) socket.emit('logout', { token: t }, finish); else finish();
+  };
+
+  // ---------- آدرس سرور ----------
+  function askServer() { $('server-in').value = server || ''; show('s-server'); }
+  $('a-server').style.display = native && !BUILT_IN ? 'block' : 'none';
+  $('a-server').onclick = askServer;
+  $('load-change').onclick = askServer;
+  $('server-ok').onclick = function () {
+    var v = $('server-in').value.trim();
+    if (!v) return;
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    v = v.replace(/\/+$/, '');
+    server = v; lsSet('server', v); connect();
+  };
+
+  // وضعیت تعلیق که زمانش تموم میشه، خودکار پاک بشه
+  setInterval(function () { if (me) { renderMyAlert(); if (cur) renderChatState(); } }, 30000);
+
+  // ---------- شروع ----------
+  if (typeof io === 'undefined') { document.body.textContent = 'فایل socket.io پیدا نشد.'; return; }
+  if (native && !server) askServer(); else connect();
+})();
+</script>
+</body>
+</html>
