@@ -1,0 +1,64 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install server packages (for socket.io client file)
+        run: npm install
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/index.html
+          cp node_modules/socket.io/client-dist/socket.io.min.js app/www/socket.io.min.js
+          if [ -f server-url.txt ]; then echo "window.SERVER_URL='$(tr -d ' \r\n' < server-url.txt)';" > app/www/config.js; else echo "" > app/www/config.js; fi
+          cd app
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init SpeedNet com.payam.messenger --web-dir=www
+          npx cap add android
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">اسپید نت</string>|' android/app/src/main/res/values/strings.xml
+
+      - name: Set app icon (اگه خطا داد، APK با آیکون پیش‌فرض ساخته میشه)
+        continue-on-error: true
+        run: |
+          cd app
+          mkdir -p assets
+          cp ../icon-only.png ../icon-foreground.png ../icon-background.png assets/
+          npm install --save-dev @capacitor/assets@3
+          npx capacitor-assets generate --android --assetPath assets
+
+      - name: Build APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publish APK as a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: نسخه ${{ github.run_number }}
+          files: app/android/app/build/outputs/apk/debug/app-debug.apk
