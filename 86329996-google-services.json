@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "51057977466",
+    "project_id": "speednet-b1ace",
+    "storage_bucket": "speednet-b1ace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:51057977466:android:96bf1fe9958af4b90973c3",
+        "android_client_info": {
+          "package_name": "com.payam.messenger"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPp_mJJ4re8XlvJnrsbc-SnHEDcDF1hnw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
