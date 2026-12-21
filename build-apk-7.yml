@@ -1,0 +1,1104 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install server packages (for socket.io client file)
+        run: npm install
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/index.html
+          if [ -f intro.mp3 ]; then cp intro.mp3 app/www/intro.mp3; fi
+          cp node_modules/socket.io/client-dist/socket.io.min.js app/www/socket.io.min.js
+          if [ -f server-url.txt ]; then echo "window.SERVER_URL='$(tr -d ' \r\n' < server-url.txt)';" > app/www/config.js; else echo "" > app/www/config.js; fi
+          cd app
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init SpeedNet com.payam.messenger --web-dir=www
+          npx cap add android
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.front" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">اسپید نت</string>|' android/app/src/main/res/values/strings.xml
+
+      - name: Set app icon (اگه خطا داد، APK با آیکون پیش‌فرض ساخته میشه)
+        continue-on-error: true
+        run: |
+          cd app
+          mkdir -p assets
+          cp ../icon-only.png ../icon-foreground.png ../icon-background.png assets/
+          npm install --save-dev @capacitor/assets@3
+          npx capacitor-assets generate --android --assetPath assets
+
+      - name: Add background voice (اگه خطا داد، بدون اون ساخته میشه)
+        continue-on-error: true
+        run: |
+          cp -r app/android /tmp/android_plain
+          cd app/android
+          D=$(dirname "$(find app/src -name MainActivity.java | head -1)")
+          cat > "$D/VoiceService.java" <<'EOF'
+          package com.payam.messenger;
+          import android.app.*;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.os.PowerManager;
+          import android.media.AudioManager;
+          public class VoiceService extends Service {
+            PowerManager.WakeLock wl;
+            android.net.wifi.WifiManager.WifiLock wfl;
+            @Override public IBinder onBind(Intent i) { return null; }
+            @Override public void onDestroy() {
+              try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception x) {}
+              try { if (wfl != null && wfl.isHeld()) wfl.release(); } catch (Exception x) {}
+              try { ((AudioManager) getSystemService(AUDIO_SERVICE)).setMode(AudioManager.MODE_NORMAL); } catch (Exception x) {}
+              super.onDestroy();
+            }
+            @Override public int onStartCommand(Intent i, int f, int s) {
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel("voice", "Voice", NotificationManager.IMPORTANCE_LOW));
+                b = new Notification.Builder(this, "voice");
+              } else { b = new Notification.Builder(this); }
+              PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+              b.setContentTitle("Speed Net").setContentText("Voice chat is active").setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).setContentIntent(pi);
+              try {
+                if (Build.VERSION.SDK_INT >= 30) startForeground(7, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                else startForeground(7, b.build());
+              } catch (Exception x) { stopSelf(); return START_NOT_STICKY; }
+              try {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                if (wl == null) wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "speednet:voice");
+                if (!wl.isHeld()) wl.acquire(4 * 60 * 60 * 1000L);
+                try {
+                  if (wfl == null) wfl = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "speednet:voice");
+                  if (!wfl.isHeld()) wfl.acquire();
+                } catch (Throwable x) {}
+                ((AudioManager) getSystemService(AUDIO_SERVICE)).setMode(AudioManager.MODE_IN_COMMUNICATION);
+              } catch (Exception x) {}
+              return START_NOT_STICKY;
+            }
+          }
+          EOF
+          cat > "$D/KeepService.java" <<'EOF'
+          package com.payam.messenger;
+          import android.app.*;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.IBinder;
+          public class KeepService extends Service {
+            @Override public IBinder onBind(Intent i) { return null; }
+            @Override public int onStartCommand(Intent i, int f, int s) {
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel("keep", "Connection", NotificationManager.IMPORTANCE_MIN));
+                b = new Notification.Builder(this, "keep");
+              } else { b = new Notification.Builder(this); }
+              PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+              b.setContentTitle("Speed Net").setContentText("Receiving messages").setSmallIcon(android.R.drawable.stat_notify_chat).setOngoing(true).setContentIntent(pi);
+              if (Build.VERSION.SDK_INT >= 34) startForeground(8, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
+              else startForeground(8, b.build());
+              return START_NOT_STICKY;
+            }
+          }
+          EOF
+          cat > "$D/MainActivity.java" <<'EOF'
+          package com.payam.messenger;
+          import android.Manifest;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.TextView;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            static volatile boolean voiceOn = false;
+            static volatile boolean keepOn = false;
+            static volatile boolean fg = true;
+            static volatile boolean muted = false;
+            TextView bubble = null;
+            WindowManager wm = null;
+            void showBubble() {
+              runOnUiThread(new Runnable() { public void run() {
+                if (bubble != null || !Settings.canDrawOverlays(MainActivity.this)) return;
+                wm = (WindowManager) getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
+                final TextView t = new TextView(MainActivity.this);
+                t.setText(muted ? "\uD83D\uDD07" : "\uD83C\uDF99");
+                t.setTextSize(26); t.setGravity(Gravity.CENTER);
+                GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(Color.parseColor("#E6A05CFF"));
+                t.setBackground(g);
+                float d = getResources().getDisplayMetrics().density;
+                int sz = (int) (58 * d);
+                final WindowManager.LayoutParams p = new WindowManager.LayoutParams(sz, sz,
+                  Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
+                  WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+                p.gravity = Gravity.TOP | Gravity.START; p.x = (int) (12 * d); p.y = (int) (260 * d);
+                t.setOnTouchListener(new View.OnTouchListener() {
+                  float dx, dy; int sx, sy; boolean moved;
+                  public boolean onTouch(View v, MotionEvent e) {
+                    if (e.getAction() == MotionEvent.ACTION_DOWN) { dx = e.getRawX(); dy = e.getRawY(); sx = p.x; sy = p.y; moved = false; return true; }
+                    if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                      float mx = e.getRawX() - dx, my = e.getRawY() - dy;
+                      if (Math.abs(mx) > 12 || Math.abs(my) > 12) moved = true;
+                      if (moved) { p.x = sx + (int) mx; p.y = sy + (int) my; try { wm.updateViewLayout(v, p); } catch (Exception x) {} }
+                      return true;
+                    }
+                    if (e.getAction() == MotionEvent.ACTION_UP && !moved) {
+                      final WebView w = getBridge().getWebView();
+                      w.post(new Runnable() { public void run() { w.evaluateJavascript("window.__vcToggleMute&&window.__vcToggleMute()", null); } });
+                    }
+                    return true;
+                  }
+                });
+                try { wm.addView(t, p); bubble = t; } catch (Exception x) {}
+              } });
+            }
+            void hideBubble() {
+              runOnUiThread(new Runnable() { public void run() {
+                if (bubble != null && wm != null) { try { wm.removeView(bubble); } catch (Exception x) {} }
+                bubble = null;
+              } });
+            }
+            class Js {
+              @JavascriptInterface public void start() {
+                voiceOn = true;
+                Intent i = new Intent(MainActivity.this, VoiceService.class);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+              }
+              @JavascriptInterface public void stop() {
+                voiceOn = false; muted = false; hideBubble();
+                stopService(new Intent(MainActivity.this, VoiceService.class));
+              }
+              @JavascriptInterface public boolean canOverlay() { return Settings.canDrawOverlays(MainActivity.this); }
+              @JavascriptInterface public void askOverlay() {
+                runOnUiThread(new Runnable() { public void run() {
+                  startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                } });
+              }
+              @JavascriptInterface public void setMuted(boolean m) {
+                muted = m;
+                runOnUiThread(new Runnable() { public void run() { if (bubble != null) bubble.setText(muted ? "\uD83D\uDD07" : "\uD83C\uDF99"); } });
+              }
+              @JavascriptInterface public void keepAlive(boolean on) {
+                keepOn = on;
+                Intent i = new Intent(MainActivity.this, KeepService.class);
+                if (on) { if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); }
+                else stopService(i);
+              }
+              @JavascriptInterface public void askNotif() {
+                if (Build.VERSION.SDK_INT >= 33) {
+                  runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 11); } });
+                }
+              }
+              @JavascriptInterface public boolean isForeground() { return fg; }
+              @JavascriptInterface public String pushToken() {
+                try {
+                  String t = getSharedPreferences("speednet", MODE_PRIVATE).getString("fcm", "");
+                  if (t == null || t.length() == 0) {
+                    try { Class.forName("com.payam.messenger.PushHelper").getMethod("init", Context.class).invoke(null, MainActivity.this); } catch (Throwable e) {}
+                  }
+                  return t == null ? "" : t;
+                } catch (Exception x) { return ""; }
+              }
+              @JavascriptInterface public String pushError() {
+                try { Class.forName("com.google.firebase.messaging.FirebaseMessaging"); Class.forName("com.payam.messenger.PushHelper"); }
+                catch (Throwable e) { return "NOCLASS"; }
+                try { return getSharedPreferences("speednet", MODE_PRIVATE).getString("fcmerr", ""); } catch (Exception x) { return ""; }
+              }
+              @JavascriptInterface public void notify(String title, String body, String key) {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                Notification.Builder b;
+                if (Build.VERSION.SDK_INT >= 26) {
+                  nm.createNotificationChannel(new NotificationChannel("msgs", "Messages", NotificationManager.IMPORTANCE_HIGH));
+                  b = new Notification.Builder(MainActivity.this, "msgs");
+                } else { b = new Notification.Builder(MainActivity.this); }
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, new Intent(MainActivity.this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+                b.setContentTitle(title).setContentText(body).setSmallIcon(android.R.drawable.stat_notify_chat).setAutoCancel(true).setContentIntent(pi);
+                nm.notify(key == null ? 0 : key.hashCode(), b.build());
+              }
+            }
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              getBridge().getWebView().addJavascriptInterface(new Js(), "SpeedVoice");
+              try { getBridge().getWebView().setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); } catch (Throwable t) {}
+              try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Throwable t) {}
+              try {
+                getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+                  @Override public void handleOnBackPressed() {
+                    if (voiceOn) { moveTaskToBack(true); }
+                    else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); setEnabled(true); }
+                  }
+                });
+              } catch (Throwable t) {}
+              try { Class.forName("com.payam.messenger.PushHelper").getMethod("init", Context.class).invoke(null, this); } catch (Throwable t) {}
+              callIntent(getIntent());
+            }
+            void callIntent(Intent i) {
+              try {
+                if (i != null && i.getBooleanExtra("call", false)) {
+                  if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+                  else getWindow().addFlags(0x00080000 | 0x00200000);
+                }
+              } catch (Exception x) {}
+            }
+            @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); callIntent(i); }
+            void keepWebAlive() {
+              if (!(voiceOn || keepOn)) return;
+              final WebView w = getBridge().getWebView();
+              Runnable r = new Runnable() { public void run() {
+                try { w.onResume(); w.resumeTimers(); w.dispatchWindowVisibilityChanged(View.VISIBLE); } catch (Exception x) {}
+              } };
+              r.run(); w.postDelayed(r, 300); w.postDelayed(r, 1200); w.postDelayed(r, 3000);
+            }
+            @Override public void onResume() {
+              super.onResume(); fg = true; hideBubble();
+              try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(9001); } catch (Exception x) {}
+            }
+            @Override public void onPause() {
+              super.onPause();
+              fg = false;
+              keepWebAlive();
+              if (voiceOn) showBubble();
+            }
+            @Override public void onStop() { super.onStop(); keepWebAlive(); }
+          }
+          EOF
+          sed -i 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <application#' app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="microphone" />\n        <service android:name=".KeepService" android:exported="false" android:foregroundServiceType="remoteMessaging" />\n    </application>#' app/src/main/AndroidManifest.xml
+          grep -n "Service\|FOREGROUND" app/src/main/AndroidManifest.xml
+
+      - name: Snapshot before call-push
+        continue-on-error: true
+        run: |
+          cp -r app/android /tmp/android_voice
+
+      - name: Add call push (فقط اگه فایل google-services.json توی گیت‌هاب باشه)
+        continue-on-error: true
+        run: |
+          if [ ! -f google-services.json ]; then echo "google-services.json نیست؛ اعلان تماس بسته‌بودن برنامه ساخته نمیشه"; exit 0; fi
+          cd app/android
+          cp ../../google-services.json app/google-services.json
+          D=$(dirname "$(find app/src -name MainActivity.java | head -1)")
+          sed -i 's#^dependencies {#dependencies {\n    implementation "com.google.firebase:firebase-messaging:24.1.0"#' app/build.gradle
+          cat > "$D/PushHelper.java" <<'EOF'
+          package com.payam.messenger;
+          import android.content.Context;
+          import com.google.firebase.messaging.FirebaseMessaging;
+          public class PushHelper {
+            static void save(Context c, String t) {
+              try { c.getSharedPreferences("speednet", Context.MODE_PRIVATE).edit().putString("fcm", t).apply(); } catch (Exception x) {}
+            }
+            static void err(Context c, String m) {
+              try { c.getSharedPreferences("speednet", Context.MODE_PRIVATE).edit().putString("fcmerr", m == null ? "" : m).apply(); } catch (Exception x) {}
+            }
+            public static void init(final Context c) {
+              try {
+                err(c, "PENDING");
+                try { com.google.firebase.FirebaseApp.initializeApp(c); } catch (Throwable q) {}
+                FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                  if (task.isSuccessful() && task.getResult() != null) { save(c, task.getResult()); err(c, ""); }
+                  else err(c, String.valueOf(task.getException()));
+                });
+              } catch (Throwable t) { err(c, String.valueOf(t)); }
+            }
+          }
+          EOF
+          cat > "$D/CallPushService.java" <<'EOF'
+          package com.payam.messenger;
+          import android.app.*;
+          import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import com.google.firebase.messaging.FirebaseMessagingService;
+          import com.google.firebase.messaging.RemoteMessage;
+          import java.util.Map;
+          public class CallPushService extends FirebaseMessagingService {
+            @Override public void onNewToken(String t) { PushHelper.save(this, t); }
+            @Override public void onMessageReceived(RemoteMessage m) {
+              Map<String, String> d = m.getData();
+              String type = d.get("type");
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              if ("call-end".equals(type)) { nm.cancel(9001); return; }
+              if ("voice".equals(type)) {
+                Notification.Builder vb;
+                if (Build.VERSION.SDK_INT >= 26) {
+                  nm.createNotificationChannel(new NotificationChannel("voice", "Voice", NotificationManager.IMPORTANCE_HIGH));
+                  vb = new Notification.Builder(this, "voice");
+                } else { vb = new Notification.Builder(this); }
+                Intent vi = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                PendingIntent vp = PendingIntent.getActivity(this, 9002, vi, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                String by = d.get("by") != null ? d.get("by") : "";
+                String ti = d.get("title") != null ? d.get("title") : "";
+                vb.setContentTitle("\uD83C\uDF99 \u0648\u0627\u06CC\u0633 \u0632\u0646\u062F\u0647 \u0634\u0631\u0648\u0639 \u0634\u062F").setContentText(by + " \u2022 " + ti).setSmallIcon(android.R.drawable.stat_notify_chat).setAutoCancel(true).setContentIntent(vp);
+                if (Build.VERSION.SDK_INT < 26) vb.setPriority(Notification.PRIORITY_HIGH);
+                nm.notify(9002, vb.build());
+                return;
+              }
+              if (!"call".equals(type)) return;
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("calls2", "Calls", NotificationManager.IMPORTANCE_HIGH);
+                Uri ring = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                ch.setSound(ring, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIC).build());
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+                b = new Notification.Builder(this, "calls2");
+              } else { b = new Notification.Builder(this); }
+              Intent it = new Intent(this, MainActivity.class).putExtra("call", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent pi = PendingIntent.getActivity(this, 9001, it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              String who = d.get("name") != null ? d.get("name") : "";
+              b.setContentTitle("\uD83D\uDCDE تماس ورودی").setContentText(who).setSmallIcon(android.R.drawable.stat_sys_phone_call)
+                .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setAutoCancel(true).setContentIntent(pi).setFullScreenIntent(pi, true).setTimeoutAfter(45000);
+              if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+              nm.notify(9001, b.build());
+            }
+          }
+          EOF
+          sed -i 's#<application#<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <application#' app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<service android:name=".CallPushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n    </application>#' app/src/main/AndroidManifest.xml
+          grep -n "CallPush\|FULL_SCREEN" app/src/main/AndroidManifest.xml
+
+      - name: Snapshot before native connection
+        continue-on-error: true
+        run: |
+          cp -r app/android /tmp/android_pushonly
+
+      - name: Add native connection (اتصال دائم بدون گوگل برای تماس)
+        continue-on-error: true
+        run: |
+          cd app/android
+          D=$(dirname "$(find app/src -name MainActivity.java | head -1)")
+          sed -i 's#^dependencies {#dependencies {\n    implementation("io.socket:socket.io-client:2.1.0") { exclude group: "org.json", module: "json" }#' app/build.gradle
+          cat > "$D/ConnService.java" <<'EOF'
+          package com.payam.messenger;
+          import android.app.*;
+          import android.content.*;
+          import android.content.pm.ServiceInfo;
+          import android.media.AudioAttributes;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.*;
+          import io.socket.client.Ack;
+          import io.socket.client.IO;
+          import io.socket.client.Socket;
+          import io.socket.emitter.Emitter;
+          import org.json.JSONObject;
+          public class ConnService extends Service {
+            static volatile boolean running = false;
+            Socket sock;
+            @Override public IBinder onBind(Intent i) { return null; }
+            void fgNotif() {
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel("keep", "Connection", NotificationManager.IMPORTANCE_MIN));
+                b = new Notification.Builder(this, "keep");
+              } else { b = new Notification.Builder(this); }
+              PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+              b.setContentTitle("Speed Net").setContentText("Connected").setSmallIcon(android.R.drawable.stat_notify_chat).setOngoing(true).setContentIntent(pi);
+              if (Build.VERSION.SDK_INT >= 34) startForeground(10, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING);
+              else startForeground(10, b.build());
+            }
+            @Override public int onStartCommand(Intent in, int f, int s) {
+              SharedPreferences sp = getSharedPreferences("speednet", MODE_PRIVATE);
+              if (in != null && in.hasExtra("server")) sp.edit().putString("cs", in.getStringExtra("server")).putString("ct", in.getStringExtra("token")).apply();
+              String server = sp.getString("cs", ""), token = sp.getString("ct", "");
+              try { fgNotif(); } catch (Throwable e) {}
+              if (server == null || token == null || server.length() == 0 || token.length() == 0) { stopSelf(); return START_NOT_STICKY; }
+              running = true;
+              connect(server, token);
+              return START_STICKY;
+            }
+            String curServer = "", curToken = "";
+            void connect(final String server, final String token) {
+              try {
+                if (sock != null && server.equals(curServer) && token.equals(curToken)) return;
+                curServer = server; curToken = token;
+                if (sock != null) { sock.off(); sock.disconnect(); sock.close(); sock = null; }
+                IO.Options o = new IO.Options();
+                o.transports = new String[]{"websocket"};
+                o.reconnection = true; o.reconnectionDelay = 3000; o.reconnectionDelayMax = 20000; o.timeout = 20000;
+                final Socket k = IO.socket(server, o);
+                sock = k;
+                k.on(Socket.EVENT_CONNECT, new Emitter.Listener() { public void call(Object... a) {
+                  try {
+                    JSONObject d = new JSONObject(); d.put("token", token); d.put("ver", 26); d.put("bg", true);
+                    k.emit("resume", new Object[]{d}, new Ack() { public void call(Object... r) {
+                      try {
+                        JSONObject x = (r != null && r.length > 0 && r[0] instanceof JSONObject) ? (JSONObject) r[0] : null;
+                        if (x == null) return;
+                        if (x.optBoolean("ok")) k.emit("call-pending", new Object[]{new JSONObject()}, new Ack() { public void call(Object... z) {} });
+                        else { getSharedPreferences("speednet", MODE_PRIVATE).edit().remove("ct").apply(); stopSelf(); }
+                      } catch (Throwable e) {}
+                    } });
+                  } catch (Throwable e) {}
+                } });
+                k.on("call-incoming", new Emitter.Listener() { public void call(Object... a) {
+                  try {
+                    if (MainActivity.fg) return;
+                    String who = "";
+                    if (a != null && a.length > 0 && a[0] instanceof JSONObject) {
+                      Object fr = ((JSONObject) a[0]).opt("from");
+                      if (fr instanceof JSONObject) {
+                        who = ((JSONObject) fr).optString("name", "");
+                        if (who.length() == 0) who = "@" + ((JSONObject) fr).optString("username", "");
+                      } else if (fr != null) who = String.valueOf(fr);
+                    }
+                    showCall(who);
+                  } catch (Throwable e) {}
+                } });
+                k.on("call-ended", new Emitter.Listener() { public void call(Object... a) {
+                  try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(9001); } catch (Throwable e) {}
+                } });
+                k.on("voice-started", new Emitter.Listener() { public void call(Object... a) {
+                  try {
+                    if (MainActivity.fg) return;
+                    if (a != null && a.length > 0 && a[0] instanceof JSONObject) {
+                      JSONObject v = (JSONObject) a[0];
+                      showVoice(v.optString("by", ""), v.optString("title", ""));
+                    }
+                  } catch (Throwable e) {}
+                } });
+                Emitter.Listener bye = new Emitter.Listener() { public void call(Object... a) {
+                  try { getSharedPreferences("speednet", MODE_PRIVATE).edit().remove("ct").apply(); stopSelf(); } catch (Throwable e) {}
+                } };
+                k.on("banned", bye); k.on("account-deleted", bye);
+                k.connect();
+              } catch (Throwable e) {}
+            }
+            void showCall(String who) {
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("calls2", "Calls", NotificationManager.IMPORTANCE_HIGH);
+                Uri ring = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                ch.setSound(ring, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIC).build());
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+                b = new Notification.Builder(this, "calls2");
+              } else { b = new Notification.Builder(this); }
+              Intent it = new Intent(this, MainActivity.class).putExtra("call", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent pi = PendingIntent.getActivity(this, 9001, it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              b.setContentTitle("\uD83D\uDCDE \u062A\u0645\u0627\u0633 \u0648\u0631\u0648\u062F\u06CC").setContentText(who).setSmallIcon(android.R.drawable.stat_sys_phone_call)
+                .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setAutoCancel(true).setContentIntent(pi).setFullScreenIntent(pi, true).setTimeoutAfter(45000);
+              if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+              nm.notify(9001, b.build());
+            }
+            void showVoice(String by, String title) {
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel("voice", "Voice", NotificationManager.IMPORTANCE_HIGH));
+                b = new Notification.Builder(this, "voice");
+              } else { b = new Notification.Builder(this); }
+              Intent it = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent pi = PendingIntent.getActivity(this, 9002, it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              b.setContentTitle("\uD83C\uDF99 \u0648\u0627\u06CC\u0633 \u0632\u0646\u062F\u0647 \u0634\u0631\u0648\u0639 \u0634\u062F").setContentText(by + " \u2022 " + title).setSmallIcon(android.R.drawable.stat_notify_chat).setAutoCancel(true).setContentIntent(pi);
+              if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH);
+              nm.notify(9002, b.build());
+            }
+            @Override public void onDestroy() {
+              running = false;
+              try { if (sock != null) { sock.off(); sock.disconnect(); sock.close(); } } catch (Throwable e) {}
+              super.onDestroy();
+            }
+          }
+          EOF
+          cat > "$D/BootReceiver.java" <<'EOF'
+          package com.payam.messenger;
+          import android.content.*;
+          import android.os.Build;
+          public class BootReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) {
+              try {
+                String t = c.getSharedPreferences("speednet", Context.MODE_PRIVATE).getString("ct", "");
+                if (t != null && t.length() > 0) {
+                  Intent s = new Intent(c, ConnService.class);
+                  if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(s); else c.startService(s);
+                }
+              } catch (Throwable e) {}
+            }
+          }
+          EOF
+          cat > /tmp/patch_main.py <<'PY'
+          import glob
+          f = glob.glob('app/src/main/java/**/MainActivity.java', recursive=True)[0]
+          s = open(f).read()
+          s = s.replace('static volatile boolean fg = true;', 'static volatile boolean fg = false;')
+          add = """              @JavascriptInterface public void connStart(String server, String token) {
+                try {
+                  Intent i = new Intent(MainActivity.this, ConnService.class).putExtra("server", server).putExtra("token", token);
+                  if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                } catch (Throwable e) {}
+              }
+              @JavascriptInterface public void connStop() {
+                try {
+                  getSharedPreferences("speednet", MODE_PRIVATE).edit().remove("ct").apply();
+                  stopService(new Intent(MainActivity.this, ConnService.class));
+                } catch (Throwable e) {}
+              }
+              @JavascriptInterface public boolean connOn() { return ConnService.running; }
+              @JavascriptInterface public boolean batteryOk() {
+                try { return ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); } catch (Throwable e) { return true; }
+              }
+              @JavascriptInterface public void askBattery() {
+                runOnUiThread(new Runnable() { public void run() {
+                  try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); } catch (Throwable e) {}
+                } });
+              }
+          """
+          key = '@JavascriptInterface public boolean isForeground() { return fg; }\n'
+          assert key in s
+          s = s.replace(key, key + add, 1)
+          open(f, 'w').write(s)
+          PY
+          python3 /tmp/patch_main.py
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <application#' app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<service android:name=".ConnService" android:exported="false" android:foregroundServiceType="remoteMessaging" />\n        <receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter></receiver>\n    </application>#' app/src/main/AndroidManifest.xml
+          grep -n "ConnService\|BootReceiver\|BOOT" app/src/main/AndroidManifest.xml
+
+      - name: Snapshot before native voice
+        continue-on-error: true
+        run: |
+          cp -r app/android /tmp/android_conn
+
+      - name: Add native voice engine (وایس گروهی اندرویدی واقعی)
+        continue-on-error: true
+        run: |
+          cd app/android
+          D=$(dirname "$(find app/src -name MainActivity.java | head -1)")
+          sed -i 's#^dependencies {#dependencies {\n    implementation "io.getstream:stream-webrtc-android:1.3.8"#' app/build.gradle
+          cat > "$D/NV.java" <<'EOF'
+          package com.payam.messenger;
+          import android.content.Context;
+          import android.media.AudioManager;
+          import io.socket.client.Ack;
+          import io.socket.client.Socket;
+          import io.socket.emitter.Emitter;
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Map;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import org.webrtc.AudioSource;
+          import org.webrtc.AudioTrack;
+          import org.webrtc.IceCandidate;
+          import org.webrtc.MediaConstraints;
+          import org.webrtc.PeerConnection;
+          import org.webrtc.PeerConnectionFactory;
+          import org.webrtc.SdpObserver;
+          import org.webrtc.SessionDescription;
+
+          // موتور وایس گروهی اندرویدی (WebRTC واقعی)؛ توی سرویس اتصال دائم کار می‌کنه و با بسته‌شدن صفحه قطع نمیشه
+          public class NV {
+            static volatile NV cur;
+            static PeerConnectionFactory factory;
+            static final ExecutorService ex = Executors.newSingleThreadExecutor();
+
+            interface Done { void done(boolean ok, String msg); }
+
+            static class P {
+              String id, name = "";
+              boolean muted, offerer;
+              PeerConnection pc;
+              final List<IceCandidate> pend = new ArrayList<IceCandidate>();
+            }
+
+            static class SdpObs implements SdpObserver {
+              public void onCreateSuccess(SessionDescription sd) {}
+              public void onSetSuccess() {}
+              public void onCreateFailure(String s) {}
+              public void onSetFailure(String s) {}
+            }
+
+            static synchronized PeerConnectionFactory fac(Context c) {
+              if (factory == null) {
+                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(c.getApplicationContext()).createInitializationOptions());
+                factory = PeerConnectionFactory.builder().createPeerConnectionFactory();
+              }
+              return factory;
+            }
+
+            final Context ctx;
+            final Socket sock;
+            final String key;
+            final String selfId;
+            final long start = System.currentTimeMillis();
+            final List<PeerConnection.IceServer> ice = new ArrayList<PeerConnection.IceServer>();
+            final Map<String, P> peers = new LinkedHashMap<String, P>();
+            AudioSource asrc;
+            AudioTrack local;
+            volatile boolean muted = false;
+
+            NV(Context c, Socket s, String key) { this.ctx = c; this.sock = s; this.key = key; this.selfId = s.id(); }
+
+            static String optStr(JSONObject o, String k) { return (o == null || o.isNull(k)) ? null : o.optString(k); }
+
+            // ---------- ورود به وایس ----------
+            static void join(final Context c, final Socket s, final String key, final Done d) {
+              ex.execute(new Runnable() { public void run() {
+                try {
+                  if (cur != null) { d.done(false, "قبلاً توی وایس هستی"); return; }
+                  if (s == null || !s.connected()) { d.done(false, "به سرور وصل نیستی"); return; }
+                  JSONObject req = new JSONObject(); req.put("key", key);
+                  s.emit("voice-join", new Object[]{req}, new Ack() { public void call(final Object... a) {
+                    ex.execute(new Runnable() { public void run() {
+                      NV n = null;
+                      try {
+                        JSONObject r = (a != null && a.length > 0 && a[0] instanceof JSONObject) ? (JSONObject) a[0] : null;
+                        if (r == null || !r.optBoolean("ok")) { d.done(false, r == null ? "خطا" : r.optString("error", "خطا")); return; }
+                        n = new NV(c, s, key);
+                        JSONArray is = r.optJSONArray("iceServers");
+                        if (is != null) for (int i = 0; i < is.length(); i++) {
+                          JSONObject o = is.optJSONObject(i); if (o == null) continue;
+                          List<String> urls = new ArrayList<String>();
+                          Object u = o.opt("urls");
+                          if (u instanceof JSONArray) { for (int j = 0; j < ((JSONArray) u).length(); j++) urls.add(((JSONArray) u).optString(j)); }
+                          else if (u != null) urls.add(String.valueOf(u));
+                          if (urls.isEmpty()) continue;
+                          PeerConnection.IceServer.Builder b = PeerConnection.IceServer.builder(urls);
+                          if (o.has("username")) b.setUsername(o.optString("username"));
+                          if (o.has("credential")) b.setPassword(o.optString("credential"));
+                          n.ice.add(b.createIceServer());
+                        }
+                        if (n.ice.isEmpty()) n.ice.add(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer());
+                        n.startLocal();
+                        cur = n;
+                        JSONArray ps = r.optJSONArray("peers");
+                        if (ps != null) for (int i = 0; i < ps.length(); i++) {
+                          JSONObject o = ps.optJSONObject(i); if (o == null) continue;
+                          P p = n.peer(o.optString("id"), o.optString("name"), o.optBoolean("muted"));
+                          p.offerer = true;
+                          n.offer(p, false);
+                        }
+                        n.notifyUi();
+                        d.done(true, "");
+                      } catch (Throwable e) {
+                        try { JSONObject lv = new JSONObject(); s.emit("voice-leave", new Object[]{lv}, new Ack() { public void call(Object... z) {} }); } catch (Throwable x) {}
+                        if (n != null) n.release();
+                        cur = null;
+                        d.done(false, "خطا: " + e);
+                      }
+                    } });
+                  } });
+                } catch (Throwable e) { d.done(false, "خطا: " + e); }
+              } });
+            }
+
+            void startLocal() {
+              PeerConnectionFactory f = fac(ctx);
+              MediaConstraints mc = new MediaConstraints();
+              mc.mandatory.add(new MediaConstraints.KeyValuePair("googEchoCancellation", "true"));
+              mc.mandatory.add(new MediaConstraints.KeyValuePair("googNoiseSuppression", "true"));
+              mc.mandatory.add(new MediaConstraints.KeyValuePair("googAutoGainControl", "true"));
+              mc.mandatory.add(new MediaConstraints.KeyValuePair("googHighpassFilter", "true"));
+              asrc = f.createAudioSource(mc);
+              local = f.createAudioTrack("a0", asrc);
+              local.setEnabled(true);
+              try {
+                AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+                am.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                if (!am.isWiredHeadsetOn()) am.setSpeakerphoneOn(true);
+              } catch (Throwable e) {}
+            }
+
+            P peer(String id, String name, boolean m) {
+              P p = peers.get(id);
+              if (p == null) { p = new P(); p.id = id; peers.put(id, p); }
+              if (name != null && name.length() > 0) p.name = name;
+              p.muted = m;
+              return p;
+            }
+
+            PeerConnection pcFor(final P p) {
+              if (p.pc != null) return p.pc;
+              PeerConnection.RTCConfiguration cfg = new PeerConnection.RTCConfiguration(ice);
+              cfg.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
+              p.pc = fac(ctx).createPeerConnection(cfg, new PeerConnection.Observer() {
+                public void onSignalingChange(PeerConnection.SignalingState s) {}
+                public void onIceConnectionChange(final PeerConnection.IceConnectionState s) {
+                  if (s == PeerConnection.IceConnectionState.FAILED) {
+                    ex.execute(new Runnable() { public void run() { if (cur == NV.this && p.offerer && peers.get(p.id) == p) offer(p, true); } });
+                  }
+                }
+                public void onIceConnectionReceivingChange(boolean b) {}
+                public void onIceGatheringChange(PeerConnection.IceGatheringState s) {}
+                public void onIceCandidate(IceCandidate c) {
+                  try {
+                    JSONObject cj = new JSONObject();
+                    cj.put("candidate", c.sdp); cj.put("sdpMid", c.sdpMid); cj.put("sdpMLineIndex", c.sdpMLineIndex);
+                    JSONObject data = new JSONObject(); data.put("c", cj);
+                    signal(p.id, data);
+                  } catch (Throwable e) {}
+                }
+                public void onIceCandidatesRemoved(IceCandidate[] c) {}
+                public void onAddStream(org.webrtc.MediaStream m) {}
+                public void onRemoveStream(org.webrtc.MediaStream m) {}
+                public void onDataChannel(org.webrtc.DataChannel d) {}
+                public void onRenegotiationNeeded() {}
+              });
+              if (p.pc != null && local != null) p.pc.addTrack(local, Collections.singletonList("m"));
+              return p.pc;
+            }
+
+            void signal(String to, JSONObject data) {
+              try {
+                JSONObject m = new JSONObject(); m.put("to", to); m.put("data", data);
+                sock.emit("voice-signal", new Object[]{m}, new Ack() { public void call(Object... z) {} });
+              } catch (Throwable e) {}
+            }
+
+            void sendSdp(String to, SessionDescription sd) {
+              try {
+                JSONObject s = new JSONObject(); s.put("type", sd.type.canonicalForm()); s.put("sdp", sd.description);
+                JSONObject data = new JSONObject(); data.put("sdp", s);
+                signal(to, data);
+              } catch (Throwable e) {}
+            }
+
+            void offer(final P p, boolean restart) {
+              final PeerConnection pc = pcFor(p);
+              if (pc == null) return;
+              MediaConstraints oc = new MediaConstraints();
+              oc.mandatory.add(new MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"));
+              if (restart) oc.mandatory.add(new MediaConstraints.KeyValuePair("IceRestart", "true"));
+              pc.createOffer(new SdpObs() {
+                public void onCreateSuccess(final SessionDescription sd) {
+                  pc.setLocalDescription(new SdpObs() { public void onSetSuccess() { sendSdp(p.id, sd); } }, sd);
+                }
+              }, oc);
+            }
+
+            void answer(final P p) {
+              final PeerConnection pc = pcFor(p);
+              if (pc == null) return;
+              pc.createAnswer(new SdpObs() {
+                public void onCreateSuccess(final SessionDescription sd) {
+                  pc.setLocalDescription(new SdpObs() { public void onSetSuccess() { sendSdp(p.id, sd); } }, sd);
+                }
+              }, new MediaConstraints());
+            }
+
+            void drain(P p) {
+              if (p.pc == null) return;
+              for (IceCandidate c : p.pend) { try { p.pc.addIceCandidate(c); } catch (Throwable e) {} }
+              p.pend.clear();
+            }
+
+            // ---------- پیام‌های سیگنال از سرور ----------
+            void onSignal(final String from, JSONObject data) {
+              if (data == null) return;
+              JSONObject sdpO = data.optJSONObject("sdp");
+              JSONObject c = data.optJSONObject("c");
+              P p = peers.get(from);
+              if (sdpO != null) {
+                final String type = sdpO.optString("type");
+                String sdp = sdpO.optString("sdp");
+                if (p == null) { if (!"offer".equals(type)) return; p = peer(from, "", false); notifyUi(); }
+                final P pp = p;
+                final PeerConnection pc = pcFor(pp);
+                if (pc == null) return;
+                if ("offer".equals(type) && pc.signalingState() != PeerConnection.SignalingState.STABLE && String.valueOf(selfId).compareTo(from) < 0) return;
+                SessionDescription sd = new SessionDescription(SessionDescription.Type.fromCanonicalForm(type), sdp);
+                pc.setRemoteDescription(new SdpObs() {
+                  public void onSetSuccess() {
+                    ex.execute(new Runnable() { public void run() {
+                      drain(pp);
+                      if ("offer".equals(type)) answer(pp);
+                    } });
+                  }
+                }, sd);
+              } else if (c != null && p != null) {
+                IceCandidate ic = new IceCandidate(optStr(c, "sdpMid"), c.optInt("sdpMLineIndex"), c.optString("candidate"));
+                if (p.pc != null && p.pc.getRemoteDescription() != null) { try { p.pc.addIceCandidate(ic); } catch (Throwable e) {} }
+                else p.pend.add(ic);
+              }
+            }
+
+            void dropPeer(String id) {
+              P p = peers.remove(id);
+              if (p != null && p.pc != null) { try { p.pc.close(); p.pc.dispose(); } catch (Throwable e) {} p.pc = null; }
+            }
+
+            // ---------- کنترل ----------
+            void toggleMute() { setMute(!muted); }
+            void setMute(boolean m) {
+              muted = m;
+              try { if (local != null) local.setEnabled(!m); } catch (Throwable e) {}
+              try { JSONObject o = new JSONObject(); o.put("muted", m); sock.emit("voice-mute", new Object[]{o}, new Ack() { public void call(Object... z) {} }); } catch (Throwable e) {}
+              notifyUi();
+            }
+
+            void release() {
+              for (String id : new ArrayList<String>(peers.keySet())) dropPeer(id);
+              try { if (local != null) { local.setEnabled(false); local.dispose(); } } catch (Throwable e) {}
+              try { if (asrc != null) asrc.dispose(); } catch (Throwable e) {}
+              local = null; asrc = null;
+              try { ((AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE)).setSpeakerphoneOn(false); } catch (Throwable e) {}
+            }
+
+            void end(boolean emitLeave) {
+              if (emitLeave) {
+                try { sock.emit("voice-leave", new Object[]{new JSONObject()}, new Ack() { public void call(Object... z) {} }); } catch (Throwable e) {}
+              }
+              release();
+              if (cur == this) cur = null;
+              notifyUi();
+            }
+
+            static void leave() {
+              ex.execute(new Runnable() { public void run() { NV n = cur; if (n != null) n.end(true); else MainActivity.pushNv(stateJson()); } });
+            }
+            static void setMuteStatic(final boolean m) {
+              ex.execute(new Runnable() { public void run() { NV n = cur; if (n != null) n.setMute(m); } });
+            }
+
+            // ---------- وضعیت برای صفحه ----------
+            static String stateJson() {
+              JSONObject o = new JSONObject();
+              try {
+                NV n = cur;
+                if (n == null) { o.put("key", JSONObject.NULL); return o.toString(); }
+                o.put("key", n.key); o.put("muted", n.muted); o.put("start", n.start);
+                JSONArray a = new JSONArray();
+                for (P p : n.peers.values()) {
+                  JSONObject x = new JSONObject(); x.put("id", p.id); x.put("name", p.name); x.put("muted", p.muted); a.put(x);
+                }
+                o.put("names", a);
+              } catch (Throwable e) {}
+              return o.toString();
+            }
+            void notifyUi() { MainActivity.pushNv(stateJson()); }
+
+            // ---------- وصل شدن به سوکت ----------
+            static void attach(final Socket k) {
+              k.on("voice-peer-join", new Emitter.Listener() { public void call(final Object... a) { event("join", a); } });
+              k.on("voice-peer-leave", new Emitter.Listener() { public void call(final Object... a) { event("leave", a); } });
+              k.on("voice-peer-state", new Emitter.Listener() { public void call(final Object... a) { event("state", a); } });
+              k.on("voice-signal", new Emitter.Listener() { public void call(final Object... a) { event("signal", a); } });
+              k.on(Socket.EVENT_DISCONNECT, new Emitter.Listener() { public void call(Object... a) {
+                ex.execute(new Runnable() { public void run() { NV n = cur; if (n != null) n.end(false); } });
+              } });
+            }
+
+            static void event(final String t, final Object[] a) {
+              if (a == null || a.length == 0 || !(a[0] instanceof JSONObject)) return;
+              final JSONObject d = (JSONObject) a[0];
+              ex.execute(new Runnable() { public void run() {
+                NV n = cur;
+                if (n == null || !n.key.equals(d.optString("key"))) return;
+                String peer = d.optString("peer");
+                try {
+                  if ("join".equals(t)) { n.peer(peer, d.optString("name"), false); n.notifyUi(); }
+                  else if ("leave".equals(t)) { n.dropPeer(peer); n.notifyUi(); }
+                  else if ("state".equals(t)) { P p = n.peers.get(peer); if (p != null) { p.muted = d.optBoolean("muted"); n.notifyUi(); } }
+                  else if ("signal".equals(t)) { n.onSignal(d.optString("from"), d.optJSONObject("data")); }
+                } catch (Throwable e) {}
+              } });
+            }
+          }
+
+          EOF
+          cat > /tmp/patch_nv.py <<'PY'
+          import glob
+          base = glob.glob('app/src/main/java/**/MainActivity.java', recursive=True)[0].rsplit('/', 1)[0]
+
+          # ---- ConnService ----
+          f = base + '/ConnService.java'
+          s = open(f).read()
+          s = s.replace('static volatile boolean running = false;', 'static volatile boolean running = false;\n  static volatile Socket SOCK;', 1)
+          assert 'k.connect();' in s
+          s = s.replace('k.connect();', 'SOCK = k; NV.attach(k); k.connect();', 1)
+          s = s.replace('  running = false;\n', '  running = false;\n    try { NV.leave(); } catch (Throwable e) {}\n', 1) if '  running = false;\n' in s else s
+          open(f, 'w').write(s)
+
+          # ---- MainActivity ----
+          f = base + '/MainActivity.java'
+          s = open(f).read()
+
+          # fields + static helpers
+          key = 'static volatile boolean keepOn = false;'
+          assert key in s
+          s = s.replace(key, key + """
+            static volatile WebView webv;
+            static void pushNv(final String json) {
+              final WebView w = webv; if (w == null) return;
+              w.post(new Runnable() { public void run() { try { w.evaluateJavascript("window.__nv&&window.__nv(" + json + ")", null); } catch (Throwable e) {} } });
+            }
+            static void pushJoined(final boolean ok, final String msg) {
+              final WebView w = webv; if (w == null) return;
+              w.post(new Runnable() { public void run() { try { w.evaluateJavascript("window.__nvJoined&&window.__nvJoined(" + ok + "," + org.json.JSONObject.quote(msg == null ? "" : msg) + ")", null); } catch (Throwable e) {} } });
+            }
+          """, 1)
+
+          # JS bridge methods
+          key = '@JavascriptInterface public boolean isForeground() { return fg; }\n'
+          assert key in s
+          add = """    @JavascriptInterface public boolean nvAvail() {
+                try { Class.forName("org.webrtc.PeerConnectionFactory"); return ConnService.running && ConnService.SOCK != null && ConnService.SOCK.connected(); } catch (Throwable e) { return false; }
+              }
+              @JavascriptInterface public String nvJoin(final String key) {
+                try {
+                  if (ConnService.SOCK == null || !ConnService.SOCK.connected()) return "OFFLINE";
+                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 12); } });
+                    return "NOMIC";
+                  }
+                  NV.join(getApplicationContext(), ConnService.SOCK, key, new NV.Done() { public void done(boolean ok, String msg) { pushJoined(ok, msg); } });
+                  return "WAIT";
+                } catch (Throwable e) { return "ERR"; }
+              }
+              @JavascriptInterface public void nvLeave() { try { NV.leave(); } catch (Throwable e) {} }
+              @JavascriptInterface public void nvMute(boolean m) { try { NV.setMuteStatic(m); } catch (Throwable e) {} }
+              @JavascriptInterface public String nvState() { try { return NV.stateJson(); } catch (Throwable e) { return "{\\"key\\":null}"; } }
+          """
+          s = s.replace(key, key + add, 1)
+
+          # webview ref
+          key = 'getBridge().getWebView().addJavascriptInterface(new Js(), "SpeedVoice");'
+          assert key in s
+          s = s.replace(key, key + '\n    webv = getBridge().getWebView();', 1)
+
+          # bubble mute
+          old = 'w.post(new Runnable() { public void run() { w.evaluateJavascript("window.__vcToggleMute&&window.__vcToggleMute()", null); } });'
+          assert old in s
+          s = s.replace(old, 'if (NV.cur != null) { NV.cur.toggleMute(); new Js().setMuted(NV.cur.muted); } else { ' + old + ' }', 1)
+
+          # onDestroy
+          key = '@Override public void onPause() {'
+          assert key in s
+          s = s.replace(key, '@Override protected void onDestroy() { webv = null; super.onDestroy(); }\n  ' + key, 1)
+          open(f, 'w').write(s)
+          print('patched')
+
+          PY
+          python3 /tmp/patch_nv.py
+          sed -i 's#<application#<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' app/src/main/AndroidManifest.xml
+
+      - name: Build APK
+        id: build1
+        continue-on-error: true
+        working-directory: app/android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleDebug 2>&1 | tee /tmp/build1.log
+
+      - name: Build APK (بدون موتور وایس اندرویدی، اگه مرحله‌ی قبل خطا داد)
+        id: build1c
+        if: steps.build1.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          rm -rf app/android
+          cp -r /tmp/android_conn app/android
+          cd app/android
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleDebug 2>&1 | tee /tmp/build1c.log
+
+      - name: Build APK (بدون اتصال دائم، اگه مرحله‌ی قبل خطا داد)
+        id: build1b
+        if: steps.build1.outcome == 'failure' && steps.build1c.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          rm -rf app/android
+          cp -r /tmp/android_pushonly app/android
+          cd app/android
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleDebug 2>&1 | tee /tmp/build1b.log
+
+      - name: Build APK (بدون اعلان تماس بسته‌بودن برنامه، اگه مرحله‌ی قبل خطا داد)
+        id: build2
+        if: steps.build1.outcome == 'failure' && steps.build1c.outcome == 'failure' && steps.build1b.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          rm -rf app/android
+          cp -r /tmp/android_voice app/android
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Build APK (بدون وایس پس‌زمینه، اگه مرحله‌ی قبل هم خطا داد)
+        if: steps.build1.outcome == 'failure' && steps.build1c.outcome == 'failure' && steps.build1b.outcome == 'failure' && steps.build2.outcome == 'failure'
+        run: |
+          rm -rf app/android
+          cp -r /tmp/android_plain app/android
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: چرا ساخت کامل خطا داد؟ (فقط وقتی خطا باشه)
+        if: steps.build1.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          {
+            echo "## ⚠️ ساخت کامل خطا داد؛ APK نسخه‌ی ساده ساخته شد"
+            echo "از این خط‌ها عکس بگیر و بفرست:"
+            for f in build1 build1c build1b; do
+              if [ -f /tmp/$f.log ]; then
+                echo "### $f"
+                echo '```'
+                grep -n -E "error:|What went wrong|Could not|FAILED|cannot find symbol|google-services|No matching client" -A2 /tmp/$f.log | head -30
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          for f in build1 build1c build1b; do echo "=== $f ==="; grep -n -E "error:|What went wrong|Could not|cannot find symbol|google-services" -A2 /tmp/$f.log 2>/dev/null | head -30 || true; done
+
+      - name: Publish APK as a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: نسخه ${{ github.run_number }} ${{ steps.build1.outcome == 'success' && '(کامل ✅)' || '(ساده ⚠️)' }}
+          files: app/android/app/build/outputs/apk/debug/app-debug.apk
